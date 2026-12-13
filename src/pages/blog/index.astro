@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { getPosts } from '../../lib';
+
+const posts = await getPosts();
+---
+<Base title="Blog" description="Posts by Sean Reed on backend development, architecture and developer tooling.">
+  <h1>Blog</h1>
+  <ul class="list">
+    {posts.map((post) => (
+      <li>
+        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+        <FormattedDate date={post.data.pubDate} />
+        <span class="muted">{post.data.description}</span>
+      </li>
+    ))}
+  </ul>
+</Base>

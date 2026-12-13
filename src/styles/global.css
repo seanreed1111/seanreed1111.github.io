@@ -1,0 +1,57 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --accent: #0b5cad;
+  --border: #d1d9e0;
+  --surface: #f6f8fa;
+  --max: 46rem;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --accent: #58a6ff;
+    --border: #3d444d;
+    --surface: #151b23;
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.65;
+}
+main, header nav, footer { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+main { padding-bottom: 3rem; }
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3 { line-height: 1.25; }
+h1 { font-size: 2rem; margin-top: 2rem; }
+header { border-bottom: 1px solid var(--border); }
+header nav { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: baseline; padding-top: 1rem; padding-bottom: 1rem; }
+header nav .home { font-weight: 700; color: var(--fg); text-decoration: none; margin-right: auto; }
+header nav a[aria-current='page'] { font-weight: 600; }
+footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; padding-top: 1.5rem; padding-bottom: 2rem; }
+footer a { margin-right: 1rem; }
+.muted { color: var(--muted); }
+.list { list-style: none; padding: 0; }
+.list li { margin: 0 0 1.25rem; }
+.list time { color: var(--muted); font-size: 0.9rem; display: block; }
+.card { border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; background: var(--surface); margin-bottom: 1rem; }
+.card h3 { margin: 0 0 0.25rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; margin: 0.5rem 0 0; }
+.tags li { font-size: 0.8rem; border: 1px solid var(--border); border-radius: 999px; padding: 0 0.6rem; }
+.buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0; }
+.button { border: 1px solid var(--accent); border-radius: 6px; padding: 0.35rem 0.9rem; text-decoration: none; font-weight: 600; }
+pre { padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+code { font-size: 0.9em; }
+img { max-width: 100%; height: auto; }
+@media (prefers-color-scheme: dark) {
+  .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+}

@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { GITHUB_URL, LINKEDIN_URL, EMAIL, RESUME_PATH } from '../consts';
+---
+<Base title="About" description="About Sean Reed.">
+  <h1>About</h1>
+  <!-- Carried over from the previous version of this site. Edit freely. -->
+  <p>I write picture books for kids about science and technology-related themes. Sometimes I also write code.</p>
+  <ul>
+    <li><a href={GITHUB_URL}>GitHub</a></li>
+    {LINKEDIN_URL && <li><a href={LINKEDIN_URL}>LinkedIn</a></li>}
+    {EMAIL && <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>}
+    {RESUME_PATH && <li><a href={RESUME_PATH}>Resume (PDF)</a></li>}
+  </ul>
+</Base>
