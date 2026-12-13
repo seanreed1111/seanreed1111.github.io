@@ -44,4 +44,4 @@ npm run build    # static site in dist/
 
 `.github/workflows/site.yml` builds the site and lints the workflow with [zizmor](https://docs.zizmor.sh/) on every PR and push. On `main` it then deploys to GitHub Pages. Pages must be set to **Settings > Pages > Source: GitHub Actions**.
 
-The previous hand-written version of this site is kept at the `legacy-static-site` tag.
+The previous hand-written version of this site is in the git history at commit `66a6e4d`.
