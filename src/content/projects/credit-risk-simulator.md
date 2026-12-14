@@ -1,13 +1,14 @@
 ---
-title: Credit Desk Simulator
+title: Credit News Agent
 summary: A practice lending desk where an AI analyst reads news about borrowers and decides whether each story makes the lender's loans safer, riskier or neither, and explains why.
 stack: [Python, LangGraph, Streamlit, Pydantic, uv]
-repo: https://github.com/seanreed1111/credit-risk-simulator
+repo: https://github.com/seanreed1111/credit-news-agent
+demo: https://credit-news-agent-demo.streamlit.app
 featured: true
 order: 1
 ---
 
-<!-- Add `demo: <Streamlit Community Cloud URL>` to the front matter once the app is deployed, and a GIF under public/images/. -->
+<!-- Add a GIF under public/images/ and set `image` in the front matter. -->
 
 **In short:** this project is a simulated version of the team at a bank that lends money to large companies. It reads a stream of news, and an AI analyst decides whether each story makes the bank's loans safer, riskier or neither, and explains its reasoning.
 
