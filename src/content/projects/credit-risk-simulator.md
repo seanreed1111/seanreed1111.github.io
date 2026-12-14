@@ -35,6 +35,6 @@ The keyword baseline is wrong exactly where the equity view and the lender's vie
 
 ```bash
 uv sync
-uv run credsim run --analyst keyword --n 6 --seed 42   # no API key needed
-uv run credsim ui                                       # Streamlit dashboard
+uv run credsim run --analyst-is-keyword true --n 6 --seed 42   # no API key needed
+uv run credsim ui                                               # Streamlit dashboard
 ```
