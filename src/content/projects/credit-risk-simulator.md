@@ -1,6 +1,6 @@
 ---
 title: Credit Desk Simulator
-summary: A simulated corporate credit desk where an LLM analyst decides whether each news item is good, bad or neutral for a lender's loan book, and explains why.
+summary: A practice lending desk where an AI analyst reads news about borrowers and decides whether each story makes the lender's loans safer, riskier or neither, and explains why.
 stack: [Python, LangGraph, Streamlit, Pydantic, uv]
 repo: https://github.com/seanreed1111/credit-risk-simulator
 featured: true
@@ -8,6 +8,12 @@ order: 1
 ---
 
 <!-- Add `demo: <Streamlit Community Cloud URL>` to the front matter once the app is deployed, and a GIF under public/images/. -->
+
+**In short:** this project is a simulated version of the team at a bank that lends money to large companies. It reads a stream of news, and an AI analyst decides whether each story makes the bank's loans safer, riskier or neither, and explains its reasoning.
+
+**The problem it solves:** news that's good for a company's shareholders can be bad for the people who lent it money. A company that borrows heavily to buy a competitor may see its stock rise while its debt becomes riskier. Lenders need someone to read the news from their side, not the stock market's. This project shows how an AI can do that first read, and it scores the AI against known right answers so you can see how often it gets the call right.
+
+Everything in it is made up: the companies' loans, the amounts and the news. The rest of this page is the technical detail.
 
 ## The problem
 

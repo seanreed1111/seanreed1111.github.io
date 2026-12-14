@@ -1,13 +1,23 @@
 ---
 title: A Claude Code plugin that checks the Python it writes
-description: What my python-dev-toolkit plugin does, why I built it, and how to install and use it, with a short look at its sibling, code-health.
+description: An add-on for an AI coding assistant that makes it check its own work before calling a job done, so bugs hidden behind passing tests get caught. What it does, why I built it, and how to use it.
 pubDate: 2026-12-14
 tags: [claude-code, python, tooling, testing]
 ---
 
+**In short:** I built an add-on for Claude Code, an AI assistant that writes software. The add-on makes the AI check its own work the way a careful senior engineer would, before it says a job is done.
+
+**The problem it solves:** AI tools write code fast, and they also write the tests that are supposed to prove the code works. Those tests can pass even when the code is wrong, because they check the wrong thing. A team that trusts them ships bugs without knowing it. My add-on runs quality checks every time the AI changes a file, and before the AI finishes, it has a second, independent AI reviewer look for the specific mistakes that AI-written code tends to make.
+
+**Why it matters:** it catches errors before they reach a person's review, and it saves time on every new project, because the standards I'd otherwise explain again and again (how a project is laid out, how it's tested, how errors are reported) are built in.
+
+It's public on GitHub, and anyone who uses Claude Code can install it with two commands. The rest of this post is for developers: what's inside, how it works, and how to use it.
+
+---
+
 I write a lot of Python with [Claude Code](https://code.claude.com/docs/en/overview). It's fast, and most of what it writes is good. The trouble is the part that isn't, because that part usually comes with a passing test suite.
 
-So I built a plugin that sits in every Claude Code session and keeps asking the questions I'd ask in a code review. It's called **python-dev-toolkit**, and it lives in my plugin marketplace on GitHub: [seanreed1111/claude-plugins-for-python-devs](https://github.com/seanreed1111/claude-plugins-for-python-devs). This post covers what it does, why it helps, and how to use it.
+So I built a plugin that sits in every Claude Code session and keeps asking the questions I'd ask in a code review. It's called **python-dev-toolkit**, and it lives in my plugin marketplace on GitHub: [seanreed1111/claude-plugins-for-python-devs](https://github.com/seanreed1111/claude-plugins-for-python-devs).
 
 ## The problem: green tests that prove nothing
 
