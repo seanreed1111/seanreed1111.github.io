@@ -2,10 +2,49 @@
 import Base from '../layouts/Base.astro';
 import { GITHUB_URL, LINKEDIN_URL, EMAIL, RESUME_PATH } from '../consts';
 ---
-<Base title="About" description="About Sean Reed.">
+<Base
+  title="About"
+  description="About Sean Reed: backend development in Python, software architecture, developer tooling, and picture books for kids."
+>
   <h1>About</h1>
-  <!-- Carried over from the previous version of this site. Edit freely. -->
-  <p>I write picture books for kids about science and technology-related themes. Sometimes I also write code.</p>
+
+  <p>
+    I'm Sean Reed. I build backend systems in Python, and I think a lot about software
+    architecture and the tools that keep a codebase easy to change.
+  </p>
+
+  <h2>What I work on</h2>
+  <p>
+    Lately that means AI systems and the tooling around them. The question I keep coming back to
+    is how you know one actually works, so I measure it instead of trusting a few good chats.
+  </p>
+  <ul>
+    <li>
+      <a href="/projects/credit-risk-simulator/">Credit News Agent</a>: an AI analyst that reads
+      business news from a lender's side and is scored against known right answers.
+    </li>
+    <li>
+      <a href="/blog/from-vibes-to-metrics-langfuse-evals/">Scoring a drive-thru ordering bot</a>:
+      25 test orders, one command and a score in place of "it seemed fine".
+    </li>
+    <li>
+      <a href="/blog/python-dev-toolkit/">python-dev-toolkit</a> and
+      <a href="/blog/code-health/">code-health</a>: add-ons for Claude Code that check the Python
+      an AI writes and warn when a change makes code harder to maintain.
+    </li>
+  </ul>
+
+  <h2>Away from the keyboard</h2>
+  <p>I also write picture books for kids about science and technology-related themes.</p>
+
+  <h2>About this site</h2>
+  <p>
+    Each post opens with a short summary in plain language for anyone, then goes into detail for
+    developers. The site itself is Markdown files built with
+    <a href="https://astro.build/">Astro</a> and served by GitHub Pages.
+  </p>
+
+  <h2>Find me</h2>
   <ul>
     <li><a href={GITHUB_URL}>GitHub</a></li>
     {LINKEDIN_URL && <li><a href={LINKEDIN_URL}>LinkedIn</a></li>}
