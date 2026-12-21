@@ -19,9 +19,9 @@ The rest of this post is for developers.
 
 I've already written about what each plugin does: [python-dev-toolkit](/blog/python-dev-toolkit/) (skills, hooks and a review agent for Python work) and [code-health](/blog/code-health/) (an offline, CodeScene-style health checker). This post is the how: the files that make them plugins, and the steps that get them onto someone else's machine. One plugin, code-health, is the running example. It starts as a manifest and one skill, then grows an MCP server, tests, the other component types and a marketplace entry, until a user installs it.
 
-All code links point at commit [`7415044`](https://github.com/seanreed1111/claude-plugins-for-python-devs/tree/74150449676d7f937ebd1ae842ff475962aabdc6) of the plugin repository, so they keep showing the code this post describes. Claude Code details come from the [official plugin docs](https://code.claude.com/docs/en/plugins/create), checked on December 21, 2026.
+All code links point at commit [`7415044`](https://github.com/seanreed1111/claude-plugins-for-python-devs/tree/74150449676d7f937ebd1ae842ff475962aabdc6) of the plugin repository, so they keep showing the code this post describes. Claude Code details come from the [official plugin docs](https://code.claude.com/docs/en/plugins/create) and match Claude Code 2.1.353, the version I ran. Every package version in this post is pinned, so the steps should work the same whenever you read it; the [Versions](#versions) table lists them all.
 
-**What I actually ran for this post** (December 21, 2026, around 11:30 AM EST, with Claude Code 2.1.353 and uv 0.11.32 on Linux, in a throwaway home folder):
+**What I actually ran for this post** (Claude Code 2.1.353, uv 0.11.32 and Python 3.13.18 on Linux, in a throwaway home folder):
 
 - `claude plugin validate` on the repository and on the code-health folder, `claude plugin marketplace add` from GitHub, `claude plugin install` for code-health and python-dev-toolkit, and `claude plugin details` for both. The outputs quoted below are from those runs.
 - The code-health server, started with the exact command from its `.mcp.json`, driven by hand over standard input with MCP messages: it answered the handshake, listed its four tools and returned real scores.
@@ -425,6 +425,8 @@ In a Claude Code session, add the marketplace once by its GitHub `owner/repo`, t
 /plugin install python-dev-toolkit@seanreed1111
 ```
 
+These commands install whatever is on `main` when you run them, which may be newer than commit `7415044` that this post quotes. `marketplace add` can pin a branch or tag with `#ref`, but the plugin repository has no tag for that commit, so the links in this post are the fixed reference.
+
 The same works from a shell, which is handy in setup scripts. This is what my run printed:
 
 ```text
@@ -510,7 +512,7 @@ flowchart LR
 
 ❌ **Don't** write a skill description that lists everything the skill does. Claude picks skills by when to use them, and every description costs context in every session.
 
-❌ **Don't** keep state that should survive updates in `${CLAUDE_PLUGIN_ROOT}`. The docs point to `${CLAUDE_PLUGIN_DATA}` for virtual environments and caches. code-health's environment lives under its plugin root today, so uv rebuilds it after each update, which takes a few seconds.
+❌ **Don't** keep state that should survive updates in `${CLAUDE_PLUGIN_ROOT}`. The docs point to `${CLAUDE_PLUGIN_DATA}` for virtual environments and caches. At commit `7415044`, code-health's environment lives under its plugin root, so uv rebuilds it after each update, which takes a few seconds.
 
 ❌ **Don't** point `--plugin-dir` at a marketplace root and expect the plugins under `plugins/` to load. It loads one plugin's folder.
 
@@ -518,13 +520,15 @@ flowchart LR
 
 | Tool or package | Version | Where it comes from |
 |---|---|---|
-| Claude Code | 2.1.353 | What I ran `validate`, `marketplace add`, `install` and `details` with. Some newer commands need a minimum version, such as `/plugin install` at user scope without a confirmation step (2.1.339) |
+| Claude Code | 2.1.353 | What I ran `validate`, `marketplace add`, `install` and `details` with. Some commands need at least a given version, such as `/plugin install` at user scope without a confirmation step (2.1.339) |
 | MCP Python SDK (`mcp`) | 2.3.0 | code-health's `uv.lock` |
 | MCP protocol | 2025-06-18 | What the server agreed to in my handshake |
-| Python | 3.12 or newer | code-health's `pyproject.toml` |
+| Python | 3.13.18 | What uv picked for the server in my run; code-health's `pyproject.toml` accepts 3.12 or later |
 | uv | 0.11.32 | What I ran, and what the plugin repository's checks workflow installs |
-| pydantic | 2.14.4 or newer | code-health's `pyproject.toml` |
-| anyio | 4.16.0 or newer | code-health's `pyproject.toml` |
+| pydantic | 2.14.4 | code-health's `uv.lock` |
+| pydantic-settings | 2.16.4 | code-health's `uv.lock` |
+| anyio | 4.16.0 | code-health's `uv.lock` |
+| structlog | 26.1.0 | code-health's `uv.lock` |
 | Plugin repository | commit `7415044` | What every link and quoted file here points at |
 
 To see what the plugins do day to day, read the posts on [python-dev-toolkit](/blog/python-dev-toolkit/) and [code-health](/blog/code-health/). The code is [on GitHub](https://github.com/seanreed1111/claude-plugins-for-python-devs).
