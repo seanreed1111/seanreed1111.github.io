@@ -11,7 +11,7 @@ const posts = await getPosts();
     {posts.map((post) => (
       <li>
         <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-        <FormattedDate date={post.data.pubDate} />
+        {!post.data.isDateHidden && <FormattedDate date={post.data.pubDate} />}
         <span class="muted">{post.data.description}</span>
       </li>
     ))}

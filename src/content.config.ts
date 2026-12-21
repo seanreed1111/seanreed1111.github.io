@@ -10,6 +10,8 @@ const blog = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    // true hides the dates on the post and in post lists; pubDate still orders posts and feeds RSS.
+    isDateHidden: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
