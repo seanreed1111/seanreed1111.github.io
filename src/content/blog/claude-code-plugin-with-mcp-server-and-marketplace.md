@@ -2,6 +2,7 @@
 title: "Build a Claude Code plugin with an MCP server, publish it, install it"
 description: A step-by-step guide to packaging your own tools for Claude Code as a plugin, giving it real tools through a small local server, publishing it from GitHub and installing it, built on my python-dev-toolkit and code-health plugins.
 pubDate: 2026-12-21
+isDateHidden: true
 tags: [claude-code, mcp, plugins, python, tutorial, tooling]
 ---
 
@@ -532,3 +533,78 @@ flowchart LR
 | Plugin repository | commit `7415044` | What every link and quoted file here points at |
 
 To see what the plugins do day to day, read the posts on [python-dev-toolkit](/blog/python-dev-toolkit/) and [code-health](/blog/code-health/). The code is [on GitHub](https://github.com/seanreed1111/claude-plugins-for-python-devs).
+
+## The pyproject.toml this post was written against
+
+This is code-health's [`pyproject.toml`](https://github.com/seanreed1111/claude-plugins-for-python-devs/blob/74150449676d7f937ebd1ae842ff475962aabdc6/plugins/code-health/server/pyproject.toml) exactly as it is at commit [`7415044`](https://github.com/seanreed1111/claude-plugins-for-python-devs/tree/74150449676d7f937ebd1ae842ff475962aabdc6). Its dependencies are lower bounds; the [`uv.lock`](https://github.com/seanreed1111/claude-plugins-for-python-devs/blob/74150449676d7f937ebd1ae842ff475962aabdc6/plugins/code-health/server/uv.lock) next to it pins the exact versions in the table above, and `uv run --frozen` installs those. python-dev-toolkit has no `pyproject.toml`: its hooks are standalone `python3` scripts with no third-party dependencies.
+
+```toml
+[project]
+name = "codehealth"
+dynamic = ["version"]
+description = "Local code health for Python repos: CodeScene-style health scores, delta checks, hotspots and change coupling, as a CLI and a stdio MCP server."
+readme = "README.md"
+authors = [{ name = "seanreed1111" }]
+requires-python = ">=3.12"
+dependencies = [
+    "anyio>=4.16.0",
+    "mcp>=2.3.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "structlog>=26.1.0",
+]
+
+[project.scripts]
+codehealth = "codehealth.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-bdd>=9.0.1",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/codehealth/__about__.py"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+extend-select = ["I", "B", "UP", "TID251"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["codehealth", "tests"]
+
+# pydantic-settings is the only way to read configuration.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.environ".msg = "Read config through codehealth.config (pydantic-settings)."
+"os.getenv".msg = "Read config through codehealth.config (pydantic-settings)."
+
+[tool.ruff.lint.per-file-ignores]
+"tests/conftest.py" = ["TID251"]  # builds a git env for the test repos
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+bdd_features_base_dir = "tests/"
+```
