@@ -16,7 +16,7 @@ const { title, description, pubDate, updatedDate, topic, tags, isDateHidden } = 
 const { Content } = await render(post);
 ---
 <Base title={title} description={description} type="article">
-  {/* Only the article is searchable; data-pagefind-ignore keeps the dates and tags out of results. */}
+  {/* Search covers only the article, its topic and tags included; the ignored dates stay out of results. */}
   <article data-pagefind-body>
     <h1>{title}</h1>
     {!isDateHidden && (
@@ -25,10 +25,8 @@ const { Content } = await render(post);
         {updatedDate && <> · updated <FormattedDate date={updatedDate} /></>}
       </p>
     )}
-    <div data-pagefind-ignore>
-      <p class="muted">Topic: <a href={`/blog/#${topic}`}>{TOPICS[topic].label}</a></p>
-      {tags.length > 0 && <TagLinks tags={tags} />}
-    </div>
+    <p class="muted">Topic: <a href={`/blog/#${topic}`}>{TOPICS[topic].label}</a></p>
+    {tags.length > 0 && <TagLinks tags={tags} />}
     <Content />
   </article>
 </Base>

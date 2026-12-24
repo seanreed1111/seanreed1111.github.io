@@ -15,7 +15,17 @@
 <script>
   const MAX_RESULTS = 10;
 
-  interface ResultData { url: string; excerpt: string; meta: { title: string } }
+  // For a word that is on no page, Pagefind falls back to ever shorter beginnings of it, so
+  // "kubernetes" finds a post that says "k". Keep a post only if some word in it starts like one
+  // of the reader's words.
+  const PREFIX_LENGTH = 4;
+  function isRelevant(post: ResultData, query: string) {
+    const toWords = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const prefixes = toWords(query).map((word) => word.slice(0, PREFIX_LENGTH));
+    return toWords(`${post.meta.title} ${post.content}`).some((word) => prefixes.some((prefix) => word.startsWith(prefix)));
+  }
+
+  interface ResultData { url: string; content: string; excerpt: string; meta: { title: string } }
   interface Pagefind {
     init(): Promise<void>;
     // Resolves to null when a newer search has replaced this one.
@@ -53,11 +63,11 @@
       try {
         const search = await (await this.#load()).debouncedSearch(query);
         if (!search || !isCurrent()) return;
-        const posts = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
+        const found = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
         if (!isCurrent()) return;
-        const total = search.results.length;
-        const count = total > MAX_RESULTS ? `Top ${MAX_RESULTS} of ${total} posts` : `${total} ${total === 1 ? 'post' : 'posts'}`;
-        this.#show(total ? `${count} for “${query}”` : `No posts for “${query}”. The topics and tags below may help.`, posts);
+        const posts = found.filter((post) => isRelevant(post, query));
+        const count = search.results.length > MAX_RESULTS ? `Top ${posts.length} posts` : posts.length === 1 ? '1 post' : `${posts.length} posts`;
+        this.#show(posts.length ? `${count} for “${query}”` : `No posts for “${query}”. The topics and tags below may help.`, posts);
       } catch {
         this.#pagefind = undefined; // let the next keystroke try again
         if (isCurrent()) this.#show('Search isn’t available right now. The topics and tags below still work.', []);
