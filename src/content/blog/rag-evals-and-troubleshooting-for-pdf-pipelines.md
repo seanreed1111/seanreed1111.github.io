@@ -421,7 +421,7 @@ Before you change the pipeline, rule out the eval:
 
 ## Next in this series
 
-Part 2 will put this method to work on a real system: six invented client bug tickets against one of my RAG repositories, each traced from the complaint to the stage at fault and the fix. It isn't published yet.
+[Part 2: Six RAG bug tickets, traced to the stage that broke](/blog/rag-bug-tickets-case-study/) puts this method to work on a real system: six invented client bug tickets against my drug-label RAG assistant, each traced from the complaint to the stage at fault and the fix.
 
 ## Versions and sources
 
