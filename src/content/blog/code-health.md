@@ -2,7 +2,8 @@
 title: A code health checker for Python that runs on your own machine
 description: An add-on for an AI coding assistant that grades each Python file, warns when a change makes code harder to maintain, and points to the messy files that get changed most. What it measures, how it works, and how to use it.
 pubDate: 2026-12-17
-tags: [claude-code, python, tooling, code-quality, mcp]
+topic: claude-code-tooling
+tags: [claude-code, code-quality, mcp]
 ---
 
 **In short:** I built code-health, an add-on for Claude Code (an AI assistant that writes software). It grades every Python file in a project from 1 to 10, and before a change is saved for good, it says whether that change made the code harder to work with.

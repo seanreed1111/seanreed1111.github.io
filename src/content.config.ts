@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { TAG_IDS, TOPIC_IDS } from './taxonomy';
 
 // Posts: add a Markdown (or MDX) file to src/content/blog/ and push.
 const blog = defineCollection({
@@ -12,7 +13,9 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     // true hides the dates on the post and in post lists; pubDate still orders posts and feeds RSS.
     isDateHidden: z.boolean().default(false),
-    tags: z.array(z.string()).default([]),
+    // Both lists are in src/taxonomy.ts. The Blog page groups posts by topic; each tag has a page.
+    topic: z.enum(TOPIC_IDS),
+    tags: z.array(z.enum(TAG_IDS)).default([]),
     draft: z.boolean().default(false),
   }),
 });

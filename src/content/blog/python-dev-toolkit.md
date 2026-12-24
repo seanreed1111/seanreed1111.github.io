@@ -3,7 +3,8 @@ title: A Claude Code plugin that checks the Python it writes
 description: An add-on for an AI coding assistant that makes it check its own work before calling a job done, so bugs hidden behind passing tests get caught. What it does, why I built it, and how to use it.
 pubDate: 2026-12-14
 updatedDate: 2026-12-17
-tags: [claude-code, python, tooling, testing]
+topic: claude-code-tooling
+tags: [claude-code, code-quality, testing]
 ---
 
 **In short:** I built an add-on for Claude Code, an AI assistant that writes software. The add-on makes the AI check its own work the way a careful senior engineer would, before it says a job is done.

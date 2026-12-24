@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPostsByTag } from '../../lib';
+import { TAGS } from '../../taxonomy';
+
+const postsByTag = await getPostsByTag();
+---
+<Base title="Tags" description="Every tag on Sean Reed's blog, with what it covers and how many posts it has.">
+  <h1>Tags</h1>
+  <p><a href="/blog/">All posts by topic</a></p>
+  <ul class="list">
+    {postsByTag.map(({ tag, posts }) => (
+      <li>
+        <a href={`/tags/${tag}/`}>{TAGS[tag].label}</a> ({posts.length})<br />
+        <span class="muted">{TAGS[tag].description}</span>
+      </li>
+    ))}
+  </ul>
+</Base>

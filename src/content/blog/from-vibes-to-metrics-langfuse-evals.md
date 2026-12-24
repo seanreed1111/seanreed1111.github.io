@@ -2,7 +2,8 @@
 title: "From vibes to metrics: scoring an AI drive-thru agent with Langfuse (part 1)"
 description: How I replaced "I chatted with it and it seemed fine" with 25 test orders, one command and a score for an AI ordering assistant. What I built, what it measured, and the bug it couldn't see.
 pubDate: 2026-12-18
-tags: [llm, evals, langfuse, langgraph, python, testing]
+topic: building-agents
+tags: [agents, evals, testing]
 ---
 
 **In short:** I built a chatbot that takes breakfast orders at a pretend McDonald's drive-thru, and then I built a way to test it properly. Instead of chatting with it a few times and deciding it seemed fine, I run one command that sends it 25 test orders and gives back a score.

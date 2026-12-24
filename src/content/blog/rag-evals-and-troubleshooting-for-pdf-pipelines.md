@@ -3,7 +3,8 @@ title: "Evaluating a PDF RAG pipeline, and finding the stage that broke"
 description: What to measure from day one in a RAG pipeline over PDFs with BM25, vector search and a reranker, and how a poor score at each stage tells you where in the pipeline to look and what to change.
 pubDate: 2026-12-23
 isDateHidden: true
-tags: [rag, evals, retrieval, llm, python, pdf]
+topic: rag-and-document-pipelines
+tags: [rag, evals]
 ---
 
 Many companies now build AI assistants that answer questions from their own documents: contracts, manuals, policies, filings. The usual design is called retrieval-augmented generation, or RAG. The system first searches the documents for the passages most likely to hold the answer, then asks a large language model to write an answer from those passages alone, citing which ones it used.

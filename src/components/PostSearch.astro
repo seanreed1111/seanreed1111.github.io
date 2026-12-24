@@ -1,0 +1,86 @@
+---
+// Search over the posts, using the index that `npm run build` writes to dist/pagefind/.
+// There is no index in `npm run dev`, so the box says so there.
+---
+{/* Hidden until the script runs, because search needs JavaScript. */}
+<post-search hidden>
+  <form role="search">
+    <label for="post-search-input">Search posts</label>
+    <input id="post-search-input" type="search" placeholder="Try “Docker” or “evals”" autocomplete="off" />
+  </form>
+  <p class="muted" role="status"></p>
+  <ul class="list"></ul>
+</post-search>
+
+<script>
+  const MAX_RESULTS = 10;
+
+  interface ResultData { url: string; excerpt: string; meta: { title: string } }
+  interface Pagefind {
+    init(): Promise<void>;
+    // Resolves to null when a newer search has replaced this one.
+    debouncedSearch(query: string): Promise<{ results: { data(): Promise<ResultData> }[] } | null>;
+  }
+
+  class PostSearch extends HTMLElement {
+    #pagefind?: Promise<Pagefind>;
+
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      this.hidden = false;
+      // Load the index only for readers who use the box.
+      input.addEventListener('focus', () => this.#load().catch(() => {}), { once: true });
+      input.addEventListener('input', () => this.#search(input.value.trim()));
+      this.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+      // The browser can restore typed text when a reader comes back to the page.
+      if (input.value.trim()) this.#search(input.value.trim());
+    }
+
+    #load() {
+      // The path is a variable so the bundler leaves it alone: the file exists only after the build.
+      const path = '/pagefind/pagefind.js';
+      this.#pagefind ??= import(/* @vite-ignore */ path).then(async (pagefind: Pagefind) => {
+        await pagefind.init();
+        return pagefind;
+      });
+      return this.#pagefind;
+    }
+
+    async #search(query: string) {
+      const input = this.querySelector('input')!;
+      const isCurrent = () => input.value.trim() === query;
+      if (!query) return this.#show('', []);
+      try {
+        const search = await (await this.#load()).debouncedSearch(query);
+        if (!search || !isCurrent()) return;
+        const posts = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
+        if (!isCurrent()) return;
+        const total = search.results.length;
+        const count = total > MAX_RESULTS ? `Top ${MAX_RESULTS} of ${total} posts` : `${total} ${total === 1 ? 'post' : 'posts'}`;
+        this.#show(total ? `${count} for “${query}”` : `No posts for “${query}”. The topics and tags below may help.`, posts);
+      } catch {
+        this.#pagefind = undefined; // let the next keystroke try again
+        if (isCurrent()) this.#show('Search isn’t available right now. The topics and tags below still work.', []);
+      }
+    }
+
+    #show(status: string, posts: ResultData[]) {
+      this.querySelector('[role="status"]')!.textContent = status;
+      this.querySelector('ul')!.replaceChildren(
+        ...posts.map((post) => {
+          const link = document.createElement('a');
+          link.href = post.url;
+          link.textContent = post.meta.title;
+          const excerpt = document.createElement('span');
+          excerpt.className = 'muted';
+          excerpt.innerHTML = post.excerpt; // Pagefind escapes the post's text and adds only <mark>
+          const item = document.createElement('li');
+          item.append(link, document.createElement('br'), excerpt);
+          return item;
+        }),
+      );
+    }
+  }
+
+  customElements.define('post-search', PostSearch);
+</script>
