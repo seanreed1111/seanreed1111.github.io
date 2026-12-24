@@ -438,7 +438,7 @@ flowchart LR
   T --> F["Check first:<br/>split the question"]
 ```
 
-The metric and stage names in that table come from my post on [evaluating a RAG pipeline and finding the stage that broke](/blog/rag-evals-and-troubleshooting-for-pdf-pipelines/). It covers the measurements at each stage and what to change when one is poor. This repository supplies the documents and questions to run them on.
+The metric and stage names in that table come from my post on [evaluating a RAG pipeline and finding the stage that broke](/blog/rag-evals-and-troubleshooting-for-pdf-pipelines/). It covers the measurements at each stage and what to change when one is poor. [Part 2](/blog/rag-bug-tickets-case-study/) follows six invented bug tickets through that process, on a system built on the same kind of drug labels as `fda-labels-xml`. This repository supplies the documents and questions to run them on.
 
 These are small samples, so read them as pointers. With six questions, one more hit moves the score by 17 points.
 
