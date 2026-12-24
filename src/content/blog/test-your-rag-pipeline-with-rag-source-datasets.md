@@ -64,10 +64,31 @@ COMMIT=a796d22c37148e437c81ccd44d8cbc3363a98b51
 RAG_DATA="git+https://github.com/seanreed1111/rag-source-datasets@$COMMIT"
 
 uvx --from "$RAG_DATA" rag-data list access-control easy
-uvx --from "$RAG_DATA" rag-data fetch company-knowledge-base --to data/rag
 ```
 
-`list` shows the datasets that match every word you give it. `fetch` copies the files, checks each one against its recorded checksum, and writes `data/rag/rag-data.json`, which records the commit, the licence and how many files are still missing.
+`list` shows the datasets that match every word you give it. Two match here, and the second is the one for this example:
+
+```text
+online-shop-database: Customers, products and orders for an agent that writes SQL
+    easy | sql | MIT | 56 eval cases | raw files: in the repo
+    tags: text-to-sql, safe-operation, access-control, approvals, prompt-injection, sales
+    eval cases by skill: text-to-sql 27, safe-operation 25, access-control 11, prompt-injection 2, not-in-data 2
+company-knowledge-base: Eight one-page documents of a fictional software company, from public FAQ to HR-only salaries
+    easy | md | MIT | 13 eval cases | raw files: in the repo
+    tags: access-control, citations, paraphrase, refusal, first-lesson, hr
+    eval cases by skill: lookup 5, access-control 5, paraphrase 1, not-in-data 1, routing 1
+```
+
+Fetch it into your project:
+
+```console
+$ uvx --from "$RAG_DATA" rag-data fetch company-knowledge-base --to data/rag
+company-knowledge-base: 10 files copied, all match their recorded checksums
+company-knowledge-base -> data/rag/company-knowledge-base (all parts)
+  licence of the raw files: MIT
+```
+
+`fetch` copies the files, checks each one against its recorded checksum, and writes `data/rag/rag-data.json`, which records the commit, the licence and how many files are still missing.
 
 ```mermaid
 flowchart LR
@@ -457,7 +478,17 @@ uvx --from "$RAG_DATA" rag-data cases --skill table-reading --difficulty hard
 uvx --from "$RAG_DATA" rag-data cases --metric "Recall@k" --gold source --json > cases.jsonl
 ```
 
-Options combine, and a question has to match all of them. There are 28 permission questions across four datasets, and 12 of the 15 hard table questions are in `direct-lending-workbooks`, so that is the one to fetch if your documents are spreadsheets.
+The first command prints:
+
+```text
+company-knowledge-base: 5
+counterparty-exposure: 2
+online-shop-database: 11
+seven-kingdoms-laws: 10
+total: 28
+```
+
+Options combine, and a question has to match all of them. Of the 15 hard table questions, 12 are in `direct-lending-workbooks`, so that is the one to fetch if your documents are spreadsheets. The last command finds 111 questions. For the 14 from `northwind-sales-workbook`, the source is the whole workbook, so finding it proves nothing: check `must_contain` against the retrieved text instead.
 
 Two design choices are worth copying for your own test sets:
 
@@ -513,7 +544,7 @@ Each dataset's `SOURCE.md` has the full terms and any credit line to copy. `rag-
 
 **Some parts are unfinished or approximate:**
 
-- The Quantum loan filings aren't stored in the repository yet. `fetch` can download them from the SEC, which asks automated clients for a name and email, so you pass `--sec-contact`.
+- The Quantum loan filings aren't stored in the repository yet. `fetch` can download them from the SEC, which asks automated clients for a name and email, so you pass `--sec-contact`. Without it, `fetch` copies the questions, skips the filings and ends with exit code 3.
 - The downloads from the SEC, DailyMed (drug labels) and Hugging Face (COT-SYMP) are covered by tests that use no network. They haven't been run against the live sites yet.
 - Difficulty ratings are my judgment, not a measurement. Use them to sort questions, not to compare systems.
 - The medical and financial data is for testing software. It isn't advice.
@@ -540,7 +571,7 @@ Each dataset's `SOURCE.md` has the full terms and any credit line to copy. `rag-
 |---|---|---|
 | rag-source-datasets | commit `a796d22` | What every number and command in this post describes |
 | Python | 3.13 or newer | `requires-python` for `rag-data`; `search_eval.py` was run on 3.13.18 |
-| uv | 0.14.0 | What the repository's CI installs; its README asks for 0.11 or newer |
+| uv | 0.14.0 | What the repository's CI installs. I ran this post's commands with 0.11.32; the README asks for 0.11 or newer |
 | httpx2 | 2.18.1 | `pyproject.toml` pin |
 | pydantic | 2.14.4 | `pyproject.toml` pin |
 | pydantic-settings | 2.16.4 | `pyproject.toml` pin |
