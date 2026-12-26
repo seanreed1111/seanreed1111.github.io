@@ -22,6 +22,11 @@ export const mermaidPlugin = {
     // The name is the diagram's accTitle, if it has one.
     const titleId = `${id}-title`;
     const name = svg.includes(`id="${titleId}"`) ? ` aria-labelledby="${titleId}"` : '';
-    return { raw: `<figure class="diagram" tabindex="0"${name}>${svg}</figure>`, mdxExpressions: false };
+    // The stylesheet widens the panel of a diagram that needs more room than the text column.
+    const [, width] = svg.match(/viewBox="\S+ \S+ (\S+) \S+"/);
+    return {
+      raw: `<figure class="diagram" tabindex="0"${name} style="--diagram-width:${width}px">${svg}</figure>`,
+      mdxExpressions: false,
+    };
   },
 };
