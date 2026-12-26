@@ -43,6 +43,8 @@ footer a { margin-right: 1rem; }
 .list { list-style: none; padding: 0; }
 .list li { margin: 0 0 1.25rem; }
 .list time { color: var(--muted); font-size: 0.9rem; display: block; }
+/* On its own line even when a post hides its date, which otherwise separates it from the title. */
+.list .muted { display: block; }
 .card { border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; background: var(--surface); margin-bottom: 1rem; }
 .card h3 { margin: 0 0 0.25rem; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; margin: 0.5rem 0 0; }
