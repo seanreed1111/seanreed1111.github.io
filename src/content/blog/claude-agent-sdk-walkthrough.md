@@ -13,9 +13,11 @@ tags: [agents, mcp, tutorial]
 
 **What this post walks through:** the same agent, built in five steps. Each step adds one capability of the SDK and leaves a working program behind: a first agent, built-in file tools behind a permission gate, a custom tool, a separate tool server, and validated input and output.
 
-**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough) under the MIT license, which lets anyone reuse it. Each step has its own branch, every branch passes automated checks on Python 3.12, 3.13 and 3.14 (the finished version has 141 tests that need no API key), and everything is pinned to exact versions so it runs the same whenever you read this.
+**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough) under the MIT license, which lets anyone reuse it. Each step has its own branch, every branch passes automated checks on Python 3.12, 3.13 and 3.14 (the finished version has 147 tests that need no API key), and everything is pinned to exact versions so it runs the same whenever you read this.
 
 The rest of this post is for developers.
+
+This is post 1 of a series. [Post 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/) lets the same agent fix the pins, and undoes the change when the tests fail.
 
 ---
 
@@ -547,7 +549,7 @@ Code for this part: branch [`part-5-validation`](https://github.com/seanreed1111
 
 ## Testing an agent without an API key
 
-This section shows how 141 tests run in CI with no key and no model, and what they leave to the live tests.
+This section shows how 147 tests run in CI with no key and no model, and what they leave to the live tests.
 
 The trick is to fake only what you don't own, at the narrowest seam:
 
