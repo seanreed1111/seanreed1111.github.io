@@ -13,7 +13,7 @@ tags: [agents, mcp, tutorial]
 
 **What this post walks through:** the same agent, built in five steps. Each step adds one capability of the SDK and leaves a working program behind: a first agent, built-in file tools behind a permission gate, a custom tool, a separate tool server, and validated input and output.
 
-**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough) under the MIT license, which lets anyone reuse it. Each step has its own branch, every branch passes automated checks on Python 3.12, 3.13 and 3.14 (the finished version has 141 tests that need no API key), and everything is pinned to exact versions so it runs the same whenever you read this.
+**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough) under the MIT license, which lets anyone reuse it. Each step has its own branch, every branch passes automated checks on Python 3.12, 3.13 and 3.14 (the finished version has 147 tests that need no API key), and everything is pinned to exact versions so it runs the same whenever you read this.
 
 The rest of this post is for developers.
 
