@@ -19,7 +19,7 @@ The rest of this post is for developers.
 
 ---
 
-This is post 2 of a series on the Claude Agent SDK for Python. [Post 1](/blog/claude-agent-sdk-walkthrough/) built `dep-doctor` as a read-only auditor: it reads a project's pins, looks up new versions and advisories, and returns a validated report. You can follow this post without it, but it leans on ideas from there. Each time one comes back, a note like this links to the section that explains it:
+This is post 2 of a series on the Claude Agent SDK for Python, and [post 3](/blog/claude-agent-sdk-read-any-script/) is about reviewing agent code you didn't write. [Post 1](/blog/claude-agent-sdk-walkthrough/) built `dep-doctor` as a read-only auditor: it reads a project's pins, looks up new versions and advisories, and returns a validated report. You can follow this post without it, but it leans on ideas from there. Each time one comes back, a note like this links to the section that explains it:
 
 > **From post 1:** an old idea, in a sentence, and what this post does with it.
 
