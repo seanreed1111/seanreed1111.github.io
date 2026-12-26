@@ -72,6 +72,8 @@ table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1re
 th, td { border: 1px solid var(--border); padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
 th { background: var(--surface); }
 /* Mermaid diagrams, rendered to SVG at build time. Mermaid draws them for a light background,
-   so they sit on a light panel in both color schemes. */
+   so they sit on a light panel in both color schemes. One wider than its panel scrolls inside it. */
 .diagram { margin: 1.5rem 0; padding: 1rem; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
 .diagram svg { display: block; margin: 0 auto; height: auto; }
+/* Paper can't scroll, so shrink to fit there. */
+@media print { .diagram svg { max-width: 100%; } }

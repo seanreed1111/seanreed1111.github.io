@@ -654,7 +654,7 @@ This section condenses the post into eight steps for the next script you review.
 7. **What stops it?** Look for a full model name, and for `max_turns` and `max_budget_usd` above 0.
 8. **How does it decide it worked?** Find `ResultMessage`. Is `is_error` read? `permission_denials`? Does the loop run to the end?
 
-This covers a single run. Code that keeps a conversation going, resumes one or shares a client between users raises questions of its own, and they aren't covered here.
+This covers a single run. Code that keeps a conversation going, resumes one or shares a client between users raises questions of its own, and they aren't covered here. A team of agents does too, and [post 4](/blog/claude-agent-sdk-supervisor-subagents-and-pydantic-contracts/) takes those on.
 
 ## Your turn
 
