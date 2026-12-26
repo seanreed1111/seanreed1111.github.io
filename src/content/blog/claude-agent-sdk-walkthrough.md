@@ -549,7 +549,7 @@ Code for this part: branch [`part-5-validation`](https://github.com/seanreed1111
 
 ## Testing an agent without an API key
 
-This section shows how 141 tests run in CI with no key and no model, and what they leave to the live tests.
+This section shows how 147 tests run in CI with no key and no model, and what they leave to the live tests.
 
 The trick is to fake only what you don't own, at the narrowest seam:
 
