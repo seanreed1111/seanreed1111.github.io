@@ -31,7 +31,7 @@ One example runs through the whole post. Every section says what it's about to a
 | 4. External MCP servers | [`part-4-external-mcp`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-4-external-mcp) | [`72c1f2e`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/72c1f2ebf5d64f8209566439b4079daf8ea3ab46) |
 | 5. Validation | [`part-5-validation`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-5-validation) | [`2de51f6`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/2de51f65ea3f7b7569ed0078f963c79a9cf2d1d6) |
 
-The commit links show the code exactly as this post describes it; the branch links show the latest. `main` holds the final state, and [`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2de51f65ea3f7b7569ed0078f963c79a9cf2d1d6/docs/architecture.md) covers it file by file. Every version is pinned: claude-agent-sdk 0.2.200, which bundles Claude Code CLI 2.1.353, plus mcp 2.4.0, httpx2 2.18.1, pydantic 2.14.4 and pydantic-settings 2.16.4. The [Versions](#versions) table has the full list, and the post ends with the repository's `pyproject.toml`.
+The commit links show the code exactly as this post describes it; the branch links show the latest. On `main`, the final code is in the folder [`posts/01-audit-agent`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/main/posts/01-audit-agent), and [`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2de51f65ea3f7b7569ed0078f963c79a9cf2d1d6/docs/architecture.md) covers it file by file. Every version is pinned: claude-agent-sdk 0.2.200, which bundles Claude Code CLI 2.1.353, plus mcp 2.4.0, httpx2 2.18.1, pydantic 2.14.4 and pydantic-settings 2.16.4. The [Versions](#versions) table has the full list, and the post ends with the repository's `pyproject.toml`.
 
 **What was checked:** ruff, mypy in strict mode and the offline tests pass on every branch, in CI on Python 3.12, 3.13 and 3.14; the finished version has 141 of them. The offline tests drive the real MCP servers through a real MCP client, in-process and over stdio and HTTP, and replace only the model and the two web APIs. The repository also has live tests that run the whole agent against the real API with your own key; they are opt-in, never run in CI, and were not run for this post.
 
@@ -536,7 +536,7 @@ flowchart LR
   V --> OUT["table and --json file"]
 ```
 
-Code for this part: branch [`part-5-validation`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-5-validation), and the same code on `main`.
+Code for this part: branch [`part-5-validation`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-5-validation), and the same code on `main`, in [`posts/01-audit-agent`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/main/posts/01-audit-agent).
 
 ## Testing an agent without an API key
 
