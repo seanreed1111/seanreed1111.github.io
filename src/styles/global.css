@@ -72,8 +72,16 @@ table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1re
 th, td { border: 1px solid var(--border); padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
 th { background: var(--surface); }
 /* Mermaid diagrams, rendered to SVG at build time. Mermaid draws them for a light background,
-   so they sit on a light panel in both color schemes. One wider than its panel scrolls inside it. */
-.diagram { margin: 1.5rem 0; padding: 1rem; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+   so they sit on a light panel in both color schemes, and a wide one scrolls inside it. */
+.diagram {
+  --panel: 100%;
+  width: var(--panel); margin: 1.5rem calc((100% - var(--panel)) / 2);
+  padding: 1rem; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto;
+}
 .diagram svg { display: block; margin: 0 auto; height: auto; }
+/* On screen, a wide diagram's panel grows past the text on both sides, almost to the window's edge.
+   3.5rem is a margin on each side plus the page's scrollbar, which 100vw includes. Not in a list or
+   quote: those aren't centered in the window, so the panel would push the page sideways. */
+@media screen { article > .diagram { --panel: clamp(100%, var(--diagram-width) + 2rem + 2px, 100vw - 3.5rem); } }
 /* Paper can't scroll, so shrink to fit there. */
 @media print { .diagram svg { max-width: 100%; } }
