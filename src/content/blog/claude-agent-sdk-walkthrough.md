@@ -115,6 +115,7 @@ return ClaudeAgentOptions(
     # so everyone who runs this gets the same agent.
     setting_sources=[],
     strict_mcp_config=True,
+    # The API key, and CLAUDE_CODE_DISABLE_AUTO_MEMORY=1, which setting_sources doesn't cover.
     env=env,
 )
 ```
@@ -123,7 +124,7 @@ Four options here are easy to get wrong:
 
 - **`tools` and `allowed_tools` are different things.** `tools` is the list of built-in tools that exist for this agent. `allowed_tools` is a list of tools that run without asking. An empty `allowed_tools` takes nothing away; an empty `tools` removes every built-in tool.
 - **`verbatim_prompts=True`** sends the prompt exactly as written. It's off by default, and then Claude Code treats `@path` in a prompt as a mention and adds that file's contents to the request. That's handy when a person types it. Here the prompt holds a file somebody else wrote, so a comment such as `# see @.env` in the audited `pyproject.toml` would send your own `.env` to the model. No tool is involved, so `tools=[]` doesn't prevent it.
-- **`setting_sources=[]` and `strict_mcp_config=True`** keep the user's own Claude Code configuration (settings, hooks, `CLAUDE.md`, MCP servers) out of your agent. Without them, the same code behaves differently on every machine.
+- **`setting_sources=[]` and `strict_mcp_config=True`** keep the user's own Claude Code configuration (settings, hooks, `CLAUDE.md`, MCP servers) out of your agent. Without them, the same code behaves differently on every machine. One thing gets past both: auto memory, the notes Claude Code keeps for each folder. `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in `env` turns it off.
 - **`max_budget_usd`** is a hard cap. When a run reaches it, the run ends with the `error_max_budget_usd` result.
 
 `query()` runs one prompt through the loop and yields messages as they happen. The code puts it behind a small Protocol, so the rest of the program, and every test, works with an `AgentRunner` rather than the SDK function:
@@ -570,7 +571,7 @@ Each run stops at `DEP_DOCTOR_MAX_BUDGET_USD`, 0.50 US dollars by default.
 
 ## Dos and don'ts
 
-✅ **Do** set `setting_sources=[]` and `strict_mcp_config=True`, so the user's own Claude Code configuration can't change your agent.
+✅ **Do** set `setting_sources=[]`, `strict_mcp_config=True` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, so the user's own Claude Code configuration can't change your agent.
 
 ✅ **Do** set `verbatim_prompts=True` when a prompt holds text the person running the agent didn't type, such as a file. Otherwise an `@path` in it adds that file's contents to the request.
 
