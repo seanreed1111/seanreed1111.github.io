@@ -2,7 +2,8 @@
 title: A new home for my writing and projects
 description: What this site is for and what's coming next.
 pubDate: 2026-12-13
-tags: [meta]
+topic: about-this-site
+tags: []
 ---
 
 This site is where I'll write about backend development, software architecture and developer tooling, and show the projects I build along the way.

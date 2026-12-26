@@ -11,7 +11,8 @@ Source for Sean Reed's blog and portfolio, built with [Astro](https://astro.buil
    title: My post
    description: One line for the post list, RSS and link previews.
    pubDate: 2026-12-20
-   tags: [python, architecture]
+   topic: building-agents
+   tags: [agents, testing]
    # draft: true   # shows in `npm run dev`, hidden from the live site
    ---
 
@@ -21,6 +22,8 @@ Source for Sean Reed's blog and portfolio, built with [Astro](https://astro.buil
 2. Open a PR (or push to `main`). The site rebuilds and deploys when it lands on `main`.
 
 The file name becomes the URL: `/blog/my-post/`.
+
+Every post needs one `topic`, which is its heading on the Blog page. `tags` are optional, and each one links to a page of its posts. Both have to be in the lists in `src/taxonomy.ts`, or the build fails; to add one, add its name and a one-line description there.
 
 ## Add a project
 
@@ -37,8 +40,11 @@ Needs Node 22.23.4 or later (CI uses the version in `.nvmrc`).
 ```bash
 npm ci
 npm run dev      # http://localhost:4321
-npm run build    # static site in dist/
+npm run build    # static site in dist/, with the search index in dist/pagefind/
+npm run preview  # serve dist/ locally, search included
 ```
+
+Search on the Blog page uses [Pagefind](https://pagefind.app/), which indexes the built posts except their code blocks and diagrams, so it works after `npm run build` but not in `npm run dev`.
 
 ## Deploy
 

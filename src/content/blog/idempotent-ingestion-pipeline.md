@@ -2,7 +2,8 @@
 title: "Re-run it without fear: a document pipeline that never indexes half a file"
 description: An ingestion pipeline for loan filings where uploading the same file twice stores it once, and a crash halfway through never leaves half a document in search. How it works, and the tests that prove it.
 pubDate: 2026-12-21
-tags: [python, postgres, idempotency, data-engineering, rag, docker]
+topic: rag-and-document-pipelines
+tags: [rag, testing]
 ---
 
 **In short:** I built a pipeline that takes in documents, in this case a company's loan agreement and its amendments, and prepares them to be searched, including by an AI assistant. Its whole job is to be safe to run again: the same file sent three times is stored once, and a crash in the middle never leaves a half-processed document where people can find it.

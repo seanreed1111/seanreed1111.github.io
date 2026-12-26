@@ -1,19 +1,32 @@
 ---
 import Base from '../../layouts/Base.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import { getPosts } from '../../lib';
+import PostList from '../../components/PostList.astro';
+import PostSearch from '../../components/PostSearch.astro';
+import TagLinks from '../../components/TagLinks.astro';
+import { getPosts, getPostsByTag } from '../../lib';
+import { TOPICS, TOPIC_IDS } from '../../taxonomy';
 
 const posts = await getPosts();
+const topics = TOPIC_IDS.map((topic) => ({
+  topic,
+  ...TOPICS[topic],
+  posts: posts.filter((post) => post.data.topic === topic),
+})).filter(({ posts }) => posts.length > 0);
+const tags = (await getPostsByTag()).map(({ tag }) => tag);
 ---
 <Base title="Blog" description="Posts by Sean Reed on backend development, architecture and developer tooling.">
   <h1>Blog</h1>
-  <ul class="list">
-    {posts.map((post) => (
-      <li>
-        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-        {!post.data.isDateHidden && <FormattedDate date={post.data.pubDate} />}
-        <span class="muted">{post.data.description}</span>
-      </li>
-    ))}
-  </ul>
+  <PostSearch />
+  <nav aria-label="Browse posts">
+    <p>Topics: {topics.map(({ topic, label }, i) => <>{i > 0 && ' · '}<a href={`#${topic}`}>{label}</a></>)}</p>
+    <TagLinks tags={tags} />
+    <p><a href="/tags/">What each tag covers</a></p>
+  </nav>
+  {topics.map(({ topic, label, description, posts }) => (
+    <section>
+      <h2 id={topic}>{label}</h2>
+      <p class="muted">{description}</p>
+      <PostList posts={posts} />
+    </section>
+  ))}
 </Base>

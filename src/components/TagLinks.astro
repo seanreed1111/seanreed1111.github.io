@@ -1,0 +1,6 @@
+---
+import { TAGS, type Tag } from '../taxonomy';
+interface Props { tags: readonly Tag[] }
+const { tags } = Astro.props;
+---
+<ul class="tags">{tags.map((tag) => <li><a href={`/tags/${tag}/`}>{TAGS[tag].label}</a></li>)}</ul>

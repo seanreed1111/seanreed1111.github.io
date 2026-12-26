@@ -3,7 +3,8 @@ title: "Writing Claude Code skills that a weak coding agent can follow"
 description: How I rewrote a plugin's Claude Code skills so smaller, cheaper models follow them too, shown on one dependency-upgrade skill written first for a strong model and then for a weak one.
 pubDate: 2026-12-22
 isDateHidden: true
-tags: [claude-code, skills, agents, llm, python, uv]
+topic: claude-code-tooling
+tags: [claude-code, agents]
 ---
 
 A Claude Code skill is a written procedure that an AI coding assistant loads when a task calls for it, such as setting up a Python project. I keep a public plugin of these skills for Python developers, and I wanted them to work for smaller, cheaper models as well as the most capable ones.
