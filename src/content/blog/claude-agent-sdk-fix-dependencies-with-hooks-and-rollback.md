@@ -13,7 +13,7 @@ tags: [agents, testing, tutorial]
 
 **The answer this post builds:** don't trust the agent, check it. Ordinary code compares every edit with a short list of allowed changes before it happens. The project's own tests decide whether the work is finished. And the program, not the AI, makes the final call to keep the changes or undo them.
 
-**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/72b00941e47c26c174e83653b2b44f065a71830b/posts/02-fix-pins) under the MIT license, with every version pinned. 277 automated tests run without an API key, and they drive the real Claude Code program with a scripted stand-in for the AI model. The one thing not yet tested is the agent with the real model making the decisions. The post says so wherever it matters.
+**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins) under the MIT license, with every version pinned. 285 automated tests run without an API key. The most important ones drive the real Claude Code program, with a scripted stand-in for the AI model. The one thing not yet tested is the agent with the real model making the decisions. The post says so wherever it matters.
 
 The rest of this post is for developers.
 
@@ -26,13 +26,13 @@ This is post 2 of a series on the Claude Agent SDK for Python. [Post 1](/blog/cl
 What's new here is everything that happens once an agent can change things: the `Edit` tool, hooks that run after a tool call and when the agent wants to stop, and file checkpoints you can rewind to. Each has a catch that a read-only agent never runs into:
 
 - The setting that makes a crashed hook block a tool call does nothing for the hook that runs at the end.
-- The text a hook sends back reaches the model as a system message, so pasting test output into it gives strangers a loud voice.
+- The text a hook sends back reaches the model as guidance, not as data, so pasting test output into it gives strangers a loud voice.
 - Asking for structured output, which post 1 did, lets the agent finish even when your hook says no.
 - The obvious way to pick a checkpoint picks one that doesn't exist.
 
 I found or confirmed each of these by running the Claude Code CLI that ships inside the SDK, and each has a test.
 
-**What was checked:** the offline tests start the real bundled CLI (2.1.353) and point it at a scripted Messages API on localhost. So the agent loop, the hooks, the permission checks and the checkpoints are real, and only the model's choices are scripted. I also ran the whole fix on the example project with real uv, PyPI and pytest, again with a scripted model. The output below comes from that run. The live tests, which use the real model, are opt-in, cost money, and were not run for this post or for post 1. So nothing here is a claim about how well the model picks versions.
+**What was checked:** the integration tests start the real bundled CLI (2.1.353) and point it at a scripted Messages API on localhost. In those tests the agent loop, the hooks, the permission checks and the checkpoints are real, and only the model's choices are scripted. The unit tests cover the plan, the policy and the rollback on their own. I also ran the whole fix on the example project with real uv, PyPI and pytest, again with a scripted model. The output below comes from that run. The live tests, which use the real model, are opt-in, cost money, and were not run for this post or for post 1. So nothing here is a claim about how well the model picks versions.
 
 ## Contents
 
@@ -58,7 +58,7 @@ cd claude-agent-sdk-walkthrough/posts/02-fix-pins
 uv sync
 ```
 
-Each post in the series has its own folder with its own pins. This one started as a copy of post 1's code, and the new work is four commits, one per step:
+Each post in the series has its own folder with its own pins. This one started as a copy of post 1's code, and the new work is four commits, one per step. Later commits add documentation and small fixes, and links to the finished version include them:
 
 | Step | What it adds | Commit |
 |---|---|---|
@@ -67,7 +67,9 @@ Each post in the series has its own folder with its own pins. This one started a
 | 3 | No finishing while the tests fail | [`f653f95`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/f653f957dc87a5be652dc20c2c2746860208f661/posts/02-fix-pins) |
 | 4 | A final decision and a rollback | [`4a69e8d`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/4a69e8dce1f6d9dfaff8d99ab2e2b2c0a019aad0/posts/02-fix-pins) |
 
-[`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/72b00941e47c26c174e83653b2b44f065a71830b/posts/02-fix-pins/docs/architecture.md) covers the finished version piece by piece.
+[`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/docs/architecture.md) covers the finished version piece by piece.
+
+The examples below need no key until the agent itself runs. For that you need a Claude API key, in `ANTHROPIC_API_KEY` or a `.env` file, or a logged-in Claude Code.
 
 The patient is a small project called `order-emails`. It fetches an order over HTTP and renders a confirmation email. Its three pins are old on purpose:
 
@@ -102,11 +104,11 @@ Upgrade plan
   jinja2         3.0.3 -> up to 3.1.6  (medium)
 ```
 
-`--dry-run` asks PyPI for versions and stops there, so it needs no key and costs nothing. The report in the example folder was written by hand from public advisory data. For your own project, `dep-doctor audit PATH --json report.json` writes one.
+`--dry-run` asks PyPI for versions and stops there, so it needs no key and costs nothing. The versions on the right are the newest ones when you run it, so yours may be higher. The report in the example folder was written by hand from public advisory data. For your own project, `dep-doctor audit PATH --json report.json` writes one. Two things have to be true of that project: its pins are exact, `name==version` in `dependencies` under `[project]`, and its tests pass with `uv run python -m pytest`.
 
 > **From post 1:** the audit ends in an `AuditReport`, structured output that Pydantic validates ([part 5](/blog/claude-agent-sdk-walkthrough/#part-5-validated-tool-inputs-and-a-structured-report)). That was so another program could act on it. This is that program.
 
-A valid report is still something a model wrote. Validation says the fields have the right shape, not that they're true. So [`make_plan`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/72b00941e47c26c174e83653b2b44f065a71830b/posts/02-fix-pins/src/dep_doctor/plan.py) checks each finding against the world:
+A valid report is still something a model wrote. Validation says the fields have the right shape, not that they're true. So [`make_plan`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/src/dep_doctor/plan.py) checks each finding against the world:
 
 - **The pin** must exist in the project, in one place only, at the version the report claims.
 - **The highest allowed version**, the ceiling, comes from PyPI and not from the report.
@@ -195,6 +197,7 @@ This step tells the agent right away when its pins don't fit together, and shows
 Some mistakes are cheap to catch. If the agent writes a version that was never released, uv can tell in a moment, without running any of the project's code. A `PostToolUse` hook runs after a tool call has succeeded, which is the right time to look ([`fix_hooks.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3b95d92e5d0e7699188deccecd516a3e119e50f/posts/02-fix-pins/src/dep_doctor/fix_hooks.py)):
 
 ```python
+# checks runs uv and pytest, behind a Protocol. log keeps the newest raw output.
 async def check_pins_resolve(input_data, tool_use_id, context) -> HookJSONOutput:
     result = await checks.resolve(project_dir)  # uv pip compile --no-build
     log.output = result.output
@@ -205,9 +208,11 @@ async def check_pins_resolve(input_data, tool_use_id, context) -> HookJSONOutput
 HookMatcher(matcher="Edit", hooks=[check_pins_resolve], timeout=..., on_failure="block")
 ```
 
-The word `block` is misleading here. The edit has already happened, and neither `"decision": "block"` nor `on_failure="block"` undoes it. In a `PostToolUse` hook both mean "tell the model". A test confirms it: the bad pin is still in the file after the hook has objected.
+The word `block` is misleading here. The edit has already happened, and neither `"decision": "block"` nor `on_failure="block"` undoes it. In a `PostToolUse` hook both mean "tell the model". A test confirms it for `decision`: the bad pin is still in the file after the hook has objected.
 
 > **From post 1:** `on_failure="block"` makes a crashed `PreToolUse` hook stop the call, so a bug fails closed ([part 2](/blog/claude-agent-sdk-walkthrough/#part-2-built-in-tools-behind-a-permission-gate)). After the tool has run there's nothing left to stop. The option only makes sure the model hears that the check failed.
+
+One gap: if this hook runs into its timeout, nobody is told, not even the model. That's acceptable here, because step 3 runs the project's tests anyway.
 
 **Where a hook's words end up.** My first draft put uv's output straight into `reason`. Then I looked at the request the CLI sends to the model:
 
@@ -216,7 +221,7 @@ The word `block` is misleading here. The edit has already happened, and neither 
   "text": "PostToolUse:Edit hook blocking error from command: \"callback\": ..."}]}
 ```
 
-A hook's text arrives as a **system** message, next to your own instructions. Resolver output and test output are full of text from elsewhere: package metadata, error messages, whatever the project's tests print. Any of it could contain a sentence meant for an AI. Tool results are where a model expects outside data. A system message is where it expects orders.
+With this post's default model, a hook's text arrives as a **system** message. Other models get it as a system reminder inside a user message. Either way it's presented as guidance to follow and not as tool data. Resolver output and test output are full of text from elsewhere: package metadata, error messages, whatever the project's tests print. Any of it could contain a sentence meant for an AI. Tool results are where a model expects outside data. A hook's text is where it expects directions.
 
 So the hook's `reason` holds only fixed words of ours, and the raw output waits behind a tool the agent can call:
 
@@ -269,9 +274,9 @@ async def hold_until_tests_pass(input_data, tool_use_id, context) -> HookJSONOut
     }
 ```
 
-[`Gate`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f653f957dc87a5be652dc20c2c2746860208f661/posts/02-fix-pins/src/dep_doctor/gate.py) runs the tests and remembers the result by the SHA-256 of `pyproject.toml`, so the same file is never tested twice. It also runs once before the agent starts. If the tests already fail, no later failure could be blamed on an upgrade, so `fix` stops there.
+[`Gate`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/src/dep_doctor/gate.py) runs the tests and remembers the result by the SHA-256 of `pyproject.toml`, so the same file is never tested twice. It also runs once before the agent starts. If the tests already fail, no later failure could be blamed on an upgrade, so `fix` stops there.
 
-Here is the run on `order-emails`, with long lines shortened:
+Here is the finished version, after step 4, on `order-emails`. Some lines are left out and long ones are shortened:
 
 ```text
 Running the project's tests before changing anything
@@ -300,7 +305,8 @@ The model's lines in that run are scripted. The CLI, the hooks, uv and the faili
 **Running tests means running code.** This is the first time `dep-doctor` runs anything from the project it was pointed at. Tests are programs. They can read your files, use your network and run as you, and so can every dependency they import, including the versions the agent just picked. So `fix` refuses to start without a flag that says so:
 
 ```bash
-uv run dep-doctor fix PATH --report report.json --trust-project-code
+cp -r examples/order-emails /tmp/order-emails   # fix changes files, so work on a copy
+uv run dep-doctor fix /tmp/order-emails --report examples/order-emails-report.json --trust-project-code
 ```
 
 The tests run on a throwaway copy, without `.git` and `.env` files, in the same bare environment as step 2. That prevents accidents, such as a test that overwrites a fixture. It is not a sandbox. For a project you don't trust, run all of this in a container.
@@ -367,9 +373,9 @@ async with connect(options) as client:  # ClaudeSDKClient
 
 When I hit the turn limit with `ClaudeSDKClient`, I got the error `ResultMessage` and no exception. That's useful here, since the session stays open for the rewind. But code that waits for an exception would take a failed run for a good one. Check `result.is_error`.
 
-**Then check the undo.** A rewind has limits of its own. It restores only what `Write`, `Edit` and `NotebookEdit` changed. It skips symlinks. It needs a living connection to the session. So `fix` keeps the original bytes in memory, compares after the rewind, and writes them back if anything differs. A lost connection, Ctrl-C, `kill` or a closed terminal goes straight to that copy.
+**Then check the undo.** A rewind has limits of its own. It restores only what `Write`, `Edit` and `NotebookEdit` changed. It skips symlinks. It needs a connection to the session. So `fix` keeps the original bytes in memory, compares after the rewind, and writes them back if anything differs. A lost connection, Ctrl-C, `kill` or a closed terminal goes straight to that copy.
 
-You could fairly ask why bother with the rewind, when the copy alone would do. For one file, it would. The rewind earns its place as soon as an agent edits files you didn't list in advance, because Claude Code backs up whatever the agent touches. This example has both, so you can see how each works and how to test one against the other.
+You could fairly ask why bother with the rewind, when the copy alone would do. For one file, it would. The rewind earns its place as soon as an agent edits files you didn't list in advance, because Claude Code backs up every file the agent changes with its edit tools. This example has both, so you can see how each works and how to test one against the other.
 
 Here is the ending when the agent insists on a broken pin, from one of the offline tests:
 
@@ -407,7 +413,7 @@ It helps to see the layers side by side:
 |---|---|---|---|
 | `PreToolUse` hook | before a tool call | prevent it | blocks the call, with `on_failure="block"` |
 | `can_use_tool` | when nothing has approved the call | approve or refuse it | the call is refused |
-| `PostToolUse` hook | after the call | inform the model | the model is told, with `on_failure="block"` |
+| `PostToolUse` hook | after the call | inform the model | the model is told, with `on_failure="block"`; a timeout is silent |
 | `Stop` hook | when the agent wants to finish | send it back | the agent finishes anyway |
 | Your program | after the run | decide, and undo | restores the copy it kept |
 
@@ -429,7 +435,7 @@ This section shows how to test hooks, permissions and rewinds for real, offline,
 
 > **From post 1:** fake what you don't own at the narrowest seam, and don't fake the SDK's internal `Transport` ([testing](/blog/claude-agent-sdk-walkthrough/#testing-an-agent-without-an-api-key)). Post 1's seam was a runner that yields hand-made messages. That can't show whether the CLI really ignores a crashed `Stop` hook, because the CLI never runs.
 
-The seam moves one level out, to the HTTP API. [`scripted_api.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/72b00941e47c26c174e83653b2b44f065a71830b/posts/02-fix-pins/tests/scripted_api.py) is a small server on localhost that answers each `POST /v1/messages` with the next scripted turn, streamed in the format the API uses. The tests start the real bundled CLI and point it there:
+The seam moves one level out, to the HTTP API. [`scripted_api.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/tests/scripted_api.py) is a small server on localhost that answers each `POST /v1/messages` with the next scripted turn, streamed in the format the API uses. The tests start the real bundled CLI and point it there:
 
 ```python
 env = {
@@ -456,14 +462,14 @@ run = await harness.run(
 assert run.pyproject == harness.original
 ```
 
-The server also records every request, which is how I found out that hook text arrives as a system message. When a page of documentation and your own assumption disagree, a test like this settles it for the exact version you've pinned.
+The server also records every request, which is how I found out where hook text ends up. When a page of documentation and your own assumption disagree, a test like this settles it for the exact version you've pinned.
 
 ```bash
-uv run pytest                                                  # offline: 277 tests
+uv run pytest                                                  # offline: 285 tests
 DEP_DOCTOR_TESTS_USE_NETWORK=true uv run pytest -m network -s  # real uv, PyPI and pytest, scripted model, free
 ```
 
-The live test uses the real model on a copy of `order-emails`. It costs money and stops once it has spent 0.50 US dollars:
+The live test uses the real model on a copy of `order-emails`. It costs money. The run stops once it has passed 0.50 US dollars, so it can end slightly over:
 
 ```bash
 DEP_DOCTOR_TESTS_USE_LIVE_API=true uv run pytest -m live tests/live/test_live_fix.py -s
@@ -520,13 +526,13 @@ DEP_DOCTOR_TESTS_USE_LIVE_API=true uv run pytest -m live tests/live/test_live_fi
 | uv | 0.14.0 | `required-version` in `pyproject.toml`; also runs the checks |
 | Python | 3.12, 3.13, 3.14 | CI matrix; `requires-python = ">=3.12"` |
 | requests, urllib3, jinja2 | 2.31.0, 1.26.18, 3.0.3 | The example's old pins; the run above ended on 2.34.2, 2.8.1 and 3.0.3 |
-| Repository | commit `72b0094` | What the tables and links here describe, unless a step's commit is named |
+| Repository | commit `f3c3fa0` | What the tables and links here describe, unless a step's commit is named |
 
-The exact dependency tree is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/72b00941e47c26c174e83653b2b44f065a71830b/posts/02-fix-pins/uv.lock), and `uv sync --frozen` installs exactly that.
+The exact dependency tree is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/uv.lock), and `uv sync --frozen` installs exactly that.
 
 ## The pyproject.toml this post was written against
 
-This is [`posts/02-fix-pins/pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/72b00941e47c26c174e83653b2b44f065a71830b/posts/02-fix-pins/pyproject.toml) exactly as it is at commit [`72b0094`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/72b00941e47c26c174e83653b2b44f065a71830b/posts/02-fix-pins). Every dependency is pinned with `==`.
+This is [`posts/02-fix-pins/pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/pyproject.toml) exactly as it is at commit [`f3c3fa0`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins). Every dependency is pinned with `==`.
 
 ```toml
 [project]
