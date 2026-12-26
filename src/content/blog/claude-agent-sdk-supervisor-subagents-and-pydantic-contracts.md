@@ -674,12 +674,14 @@ flowchart TB
 | **Input schema** (JSON Schema on a tool) | A call with the wrong shape, such as a look-up without a version | The agent that made the call | It gets an error and can call again |
 | **Pydantic and fact checks** (hook) | Wrong types with a clear reason, and reports that aren't true | The same agent | It corrects its work. One try is used up |
 | **Try counter** (hook), 3 | An agent that keeps handing in reports or assignments that are refused | The agent is told to stop. For a report, the supervisor gets a `Lost` | The review goes on without that report |
-| **`MAX_STRUCTURED_OUTPUT_RETRIES`**, 3 | A final answer that stays invalid | Your program: `error_max_structured_output_retries` | The run ends. The program writes the review |
-| **`max_turns`**, 12, and `maxTurns` per subagent, 12 | An agent going in circles | Supervisor: your program sees `error_max_turns`. Subagent: the supervisor gets a `Lost` | The run ends, or the review goes on without that report |
-| **`max_budget_usd`**, 1.00 | Everything that costs money, subagents included | Your program: `error_max_budget_usd` | You get the result, but a subagent may still be working. Close the run, and use what's on file |
+| **Final answer limit**, 3 | A final answer that stays invalid | Your program | The run ends. The program writes the review |
+| **`max_turns`**, 12, and `maxTurns` per subagent, 12 | An agent going in circles | For the supervisor, your program. For a subagent, the supervisor gets a `Lost` | The run ends, or the review goes on without that report |
+| **`max_budget_usd`**, 1.00 | Everything that costs money, subagents included | Your program | You get the result, but a subagent may still be working. Close the run, and use what's on file |
 | **API retries** with growing pauses | A short outage or a rate limit | Nobody, if a retry works | If none does: a subagent becomes `Lost`, a supervisor's run ends with an error |
 | **`Failed`** | A problem the specialist understands | The supervisor | It follows `next_step` |
 | **`Lost`** | A specialist that can't answer any more | The supervisor | It follows `next_step` |
+
+The final answer limit is the `MAX_STRUCTURED_OUTPUT_RETRIES` setting from choice 6. When one of the three run limits ends the run, your program sees it in the `subtype` of the `ResultMessage`: `error_max_structured_output_retries`, `error_max_turns` or `error_max_budget_usd`.
 
 Two smaller limits sit in between. A subagent that stops without filing is reminded three times, and then it's `Lost`. And no task is tried more than twice.
 
