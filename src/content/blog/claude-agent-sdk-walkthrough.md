@@ -17,6 +17,8 @@ tags: [agents, mcp, tutorial]
 
 The rest of this post is for developers.
 
+This is post 1 of a series. [Post 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/) lets the same agent fix the pins, and undoes the change when the tests fail.
+
 ---
 
 This post assumes you know what an agent is: a model in a loop, calling tools until it can answer. What it covers is how the Claude Agent SDK for Python does that, and the details that trip people up the first time. Which option removes a tool and which only pre-approves it. Why a `can_use_tool` callback never sees some calls. Why a Pydantic class passed to `@tool` quietly becomes an empty schema.
