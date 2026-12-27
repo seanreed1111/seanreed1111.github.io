@@ -718,6 +718,8 @@ This section lists what still gets through.
 - **A bit of overspending.** A budget is checked between responses, so answers already being written still cost money.
 - **A poor supervisor.** The contracts stop bad data. They don't make a model ask good questions.
 
+It also still serves one person at a terminal. [Post 5](/blog/claude-agent-sdk-serve-many-users-with-fastapi/) goes back to a single agent and opens it to many users at once.
+
 ## Testing a team without an API key
 
 This section shows how to test four agents that talk at the same time, with no model.
