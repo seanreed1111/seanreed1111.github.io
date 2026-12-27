@@ -677,6 +677,8 @@ This section lists what still gets through.
 - **Attackers.** These guards are for honest mistakes. Text in a file that tries to steer an agent is another subject. Microsoft's red team describes [failures of that kind](https://microsoft.com/en-us/security/blog/2026/06/04/updating-taxonomy-failure-modes-agentic-ai-systems-year-red-teaming-taught-us).
 - **Work without a clear end.** The approach needs a "done" that code can check. For an essay or a design, only parts of it apply.
 
+And you can only guard against failures that you know. [Post 7](/blog/claude-agent-sdk-log-trace-checkpoint-and-replay/) keeps a record of each run, so that the others can be found and played again.
+
 ## Testing failures without an API key
 
 This section shows how to test for a failure that a real model only shows now and then.
