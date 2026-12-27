@@ -143,7 +143,7 @@ That can't help with our failure, because the SDK calls the run a success. To wr
 
 ```json
 {
-  "at": "2026-12-27T04:57:43.389019Z",
+  "at": "<date and time, in UTC>",
   "level": "error",
   "code": "STALE_CHECK",
   "category": "agent",
