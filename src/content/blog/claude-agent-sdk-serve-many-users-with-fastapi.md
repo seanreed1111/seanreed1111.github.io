@@ -662,6 +662,8 @@ This section lists what still gets through.
 - **Old data.** Nothing is ever deleted. Decide how long you keep conversations, and write the job that removes them.
 - **`kill -9`.** The lease and the reservation handle the database. A temporary copy of the transcript stays in `/tmp`, though. The Claude Code process normally ends within a few seconds by itself, but in the lab I found one that hadn't.
 
+And the agent itself can still be wrong. [Post 6](/blog/why-ai-agents-fail-and-how-to-stop-it-in-code/) looks at how agents fail, and at which of those failures code can stop.
+
 ## Testing a service without an API key
 
 This section shows how to test two users, a crash and a reader who walks away, with no model.
