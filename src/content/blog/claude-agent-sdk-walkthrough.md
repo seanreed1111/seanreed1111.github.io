@@ -13,7 +13,7 @@ tags: [agents, mcp, tutorial]
 
 **What this post walks through:** the same agent, built in five steps. Each step adds one capability of the SDK and leaves a working program behind: a first agent, built-in file tools behind a permission gate, a custom tool, a separate tool server, and validated input and output.
 
-**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough) under the MIT license, which lets anyone reuse it. Each step has its own branch, every branch passes automated checks on Python 3.12, 3.13 and 3.14 (the finished version has 156 tests that need no API key), and everything is pinned to exact versions so it runs the same whenever you read this.
+**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough) under the MIT license, which lets anyone reuse it. Each step has its own branch, every branch passes automated checks on Python 3.12, 3.13 and 3.14 (the finished version has 163 tests that need no API key), and everything is pinned to exact versions so it runs the same whenever you read this.
 
 The rest of this post is for developers.
 
@@ -28,14 +28,14 @@ One example runs through the whole post. Every section says what it's about to a
 | Part | Branch | Commit |
 |---|---|---|
 | 1. First agent | [`part-1-first-agent`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-1-first-agent) | [`e66c12a`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/e66c12a086e68589a384ddb1ba90fd52e73fd66e) |
-| 2. Built-in tools and permissions | [`part-2-tools-and-permissions`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-2-tools-and-permissions) | [`f2a231d`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/f2a231d06245a95a332486aba66d0e1ed308e769) |
-| 3. Custom tools | [`part-3-custom-tools`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-3-custom-tools) | [`17e1a0c`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/17e1a0ce2f5344682232c1d9aca19d4975fa9c80) |
-| 4. External MCP servers | [`part-4-external-mcp`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-4-external-mcp) | [`2ccbb53`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/2ccbb53ef11fc1ca7daa102163c8e4250383570a) |
-| 5. Validation | [`part-5-validation`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-5-validation) | [`d452786`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/d452786f881607b09d5fcf3eafa0135847ff9ac0) |
+| 2. Built-in tools and permissions | [`part-2-tools-and-permissions`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-2-tools-and-permissions) | [`c3e555a`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/c3e555a2f773b468c92ec8b49d15e1e48915e599) |
+| 3. Custom tools | [`part-3-custom-tools`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-3-custom-tools) | [`9a97a4b`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/9a97a4b16c261737799fa374b7fe94c654356727) |
+| 4. External MCP servers | [`part-4-external-mcp`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-4-external-mcp) | [`4974985`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/49749854416779f02d254672ae447627a8b33664) |
+| 5. Validation | [`part-5-validation`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/part-5-validation) | [`e6f3913`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/e6f3913dac397cdd60e854ca29c167cf1b054f4f) |
 
-The commit links show the code exactly as this post describes it; the branch links show the latest. On `main`, the final code is in the folder [`posts/01-audit-agent`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/main/posts/01-audit-agent), and [`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/d452786f881607b09d5fcf3eafa0135847ff9ac0/docs/architecture.md) covers it file by file. Every version is pinned: claude-agent-sdk 0.2.200, which bundles Claude Code CLI 2.1.353, plus mcp 2.4.0, httpx2 2.18.1, pydantic 2.14.4 and pydantic-settings 2.16.4. The [Versions](#versions) table has the full list, and the post ends with the repository's `pyproject.toml`.
+The commit links show the code exactly as this post describes it; the branch links show the latest. On `main`, the final code is in the folder [`posts/01-audit-agent`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/main/posts/01-audit-agent), and [`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/e6f3913dac397cdd60e854ca29c167cf1b054f4f/docs/architecture.md) covers it file by file. Every version is pinned: claude-agent-sdk 0.2.200, which bundles Claude Code CLI 2.1.353, plus mcp 2.4.0, httpx2 2.18.1, pydantic 2.14.4 and pydantic-settings 2.16.4. The [Versions](#versions) table has the full list, and the post ends with the repository's `pyproject.toml`.
 
-**What was checked:** ruff, mypy in strict mode and the offline tests pass on every branch, in CI on Python 3.12, 3.13 and 3.14; the finished version has 156 of them. The offline tests drive the real MCP servers through a real MCP client, in-process and over stdio and HTTP, and replace only the model and the two web APIs. The repository also has live tests that run the whole agent against the real API with your own key; they are opt-in, never run in CI, and were not run for this post.
+**What was checked:** ruff, mypy in strict mode and the offline tests pass on every branch, in CI on Python 3.12, 3.13 and 3.14; the finished version has 163 of them. The offline tests drive the real MCP servers through a real MCP client, in-process and over stdio and HTTP, and replace only the model and the two web APIs. The repository also has live tests that run the whole agent against the real API with your own key; they are opt-in, never run in CI, and were not run for this post.
 
 ## Contents
 
@@ -78,7 +78,7 @@ class Settings(BaseSettings):
     tests_use_live_api: bool = Field(default=False)
 ```
 
-That's a shortened [`config.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/d452786f881607b09d5fcf3eafa0135847ff9ac0/src/dep_doctor/config.py). The key never goes into the process environment. It comes from an `ApiKeyProvider`, a Protocol with one method, so you can plug in a keyring or a secret manager without touching the agent:
+That's a shortened [`config.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/e6f3913dac397cdd60e854ca29c167cf1b054f4f/src/dep_doctor/config.py). The key never goes into the process environment. It comes from an `ApiKeyProvider`, a Protocol with one method, so you can plug in a keyring or a secret manager without touching the agent:
 
 ```python
 class ApiKeyProvider(Protocol):
@@ -206,7 +206,7 @@ Code for this part: branch [`part-1-first-agent`](https://github.com/seanreed111
 
 This part stops pasting the file. The agent works inside the audited project and reads it with two built-in tools, Read and Glob. It must never read a `.env` file or anything outside the project. The interesting part is that this takes a hook and a callback, not just a callback.
 
-The options gain four lines, and `tools` changes ([`options.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f2a231d06245a95a332486aba66d0e1ed308e769/src/dep_doctor/options.py)):
+The options gain four lines, and `tools` changes ([`options.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/c3e555a2f773b468c92ec8b49d15e1e48915e599/src/dep_doctor/options.py)):
 
 ```python
 cwd=project_dir,
@@ -226,7 +226,7 @@ Grep is left out because one Grep call searches file contents across a folder, s
 
 One way in goes around all of these checks. An `@.env` in a prompt is expanded without a tool call, so no hook runs. That's why `verbatim_prompts=True` from part 1 stays on now that the agent reads files itself: `chat --follow-up` sends text that someone typed. A file the agent reads with a tool is different. An `@.env` inside it stays plain text.
 
-Both mechanisms call one pure function, [`path_policy`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f2a231d06245a95a332486aba66d0e1ed308e769/src/dep_doctor/permissions.py), which returns a reason to deny or `None`:
+Both mechanisms call one pure function, [`path_policy`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/c3e555a2f773b468c92ec8b49d15e1e48915e599/src/dep_doctor/permissions.py), which returns a reason to deny or `None`:
 
 ```python
 def path_policy(project_dir: Path, tool_name: str, tool_input: dict[str, Any]) -> str | None:
@@ -238,14 +238,16 @@ def path_policy(project_dir: Path, tool_name: str, tool_input: dict[str, Any]) -
             return "Read needs a file_path"
         if not _inside(project_dir, file_path):  # resolves symlinks and ..
             return f"{file_path} is outside the project"
-        if _is_secret(Path(file_path).name):  # .env, .env.*, *.env
+        if _is_secret(project_dir, file_path):  # .env, .env.*, *.env
             return f"{Path(file_path).name} may hold secrets and is never read"
         return None
     # Glob: the search root must be inside the project, and the pattern can't climb out.
     ...
 ```
 
-`_inside` also refuses a path that starts with `~` or has spaces around it. The hook sees a path as the model wrote it, and for Glob, Claude Code trims it and expands `~` only afterwards. So `"~"` looks like a folder in the project, and the call would list the file names in your home folder. An earlier version of this code missed that.
+Two traps hide in those helpers, and an earlier version of this code fell into both. The first is a symlink with a harmless name. A `notes.txt` that points to `.env` is a file inside the project, and its name gives nothing away. So `_is_secret` also looks at the name of the file the link leads to.
+
+The second is what happens to a path after the check. `_inside` refuses a path that starts with `~` or has spaces around it. The hook sees a path as the model wrote it, and for Glob, Claude Code trims it and expands `~` only afterwards. So `"~"` looks like a folder in the project, and the call would list the file names in your home folder.
 
 The hook wraps the policy in the `PreToolUse` output shape. Returning `{}` means "no opinion", and the normal permission flow continues:
 
@@ -279,7 +281,7 @@ A plain string prompt works with `can_use_tool` here: the SDK runs the CLI in st
 
 `permission_mode` has six values in this version: `default`, `acceptEdits`, `plan`, `bypassPermissions`, `dontAsk` and `auto`. This agent uses `default` so that calls needing approval reach the callback. `dontAsk` would also be safe, since it denies instead of asking. `acceptEdits` and `bypassPermissions` are the wrong choice for an agent that reads files it doesn't control.
 
-The sample project ships a decoy `.env` whose value contains `FAKEFAKEFAKE`, so the gate has something real to block. The offline tests check the policy against `.env`, `.env.local`, `prod.env`, `../outside.txt`, a symlink that points out of the project, `/etc/passwd`, `~`, Bash and Write.
+The sample project ships a decoy `.env` whose value contains `FAKEFAKEFAKE`, so the gate has something real to block. The offline tests check the policy against `.env`, `.env.local`, `prod.env`, `../outside.txt`, a symlink that points out of the project, a symlink to `.env`, `/etc/passwd`, `~`, Bash and Write.
 
 ```mermaid
 flowchart LR
@@ -304,7 +306,7 @@ Code for this part: branch [`part-2-tools-and-permissions`](https://github.com/s
 
 This part gives the agent its first custom tool. The model's sense of "latest version" is frozen at its training cutoff, so the agent gets `pypi_latest_version`, which asks PyPI. The tool is an ordinary async Python function that the SDK serves as an MCP server inside your own process.
 
-PyPI sits behind a Protocol, so tests can pass a fake ([`pypi.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/17e1a0ce2f5344682232c1d9aca19d4975fa9c80/src/dep_doctor/pypi.py)):
+PyPI sits behind a Protocol, so tests can pass a fake ([`pypi.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/9a97a4b16c261737799fa374b7fe94c654356727/src/dep_doctor/pypi.py)):
 
 ```python
 class PackageIndex(Protocol):
@@ -321,7 +323,7 @@ class PyPIIndex:
         return str(response.json()["info"]["version"])
 ```
 
-The CLI opens one `httpx2.AsyncClient` for the whole run and shares it. The tool itself closes over the index (shortened from [`tools.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/17e1a0ce2f5344682232c1d9aca19d4975fa9c80/src/dep_doctor/tools.py)):
+The CLI opens one `httpx2.AsyncClient` for the whole run and shares it. The tool itself closes over the index (shortened from [`tools.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/9a97a4b16c261737799fa374b7fe94c654356727/src/dep_doctor/tools.py)):
 
 ```python
 def make_deps_server(index: PackageIndex) -> McpSdkServerConfig:
@@ -377,7 +379,7 @@ Code for this part: branch [`part-3-custom-tools`](https://github.com/seanreed11
 
 This part moves vulnerability lookups into a separate program. `osv-mcp` is a small, standalone MCP server that wraps the free [OSV.dev](https://osv.dev) API. It knows nothing about the Claude Agent SDK, so any MCP client can use it, and the agent reaches it over stdio by default or over streamable HTTP.
 
-The server uses the official `mcp` package. In mcp 2.x, FastMCP is called `MCPServer` ([`server.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2ccbb53ef11fc1ca7daa102163c8e4250383570a/src/osv_mcp/server.py)):
+The server uses the official `mcp` package. In mcp 2.x, FastMCP is called `MCPServer` ([`server.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/49749854416779f02d254672ae447627a8b33664/src/osv_mcp/server.py)):
 
 ```python
 from mcp.server.mcpserver import MCPServer
@@ -398,7 +400,7 @@ def build_server(db: VulnerabilityDB | None = None) -> MCPServer:
 
 `MCPServer` builds the tool's input schema from the signature, and because the return type is a list of Pydantic models, it sends the result as structured content as well as text. `OsvDB` POSTs `{"package": {"name": ..., "ecosystem": "PyPI"}, "version": ...}` to `https://api.osv.dev/v1/query` with httpx2, behind a `VulnerabilityDB` Protocol. The server runs as `uv run osv-mcp` (stdio) or `uv run osv-mcp --http`, which serves `http://127.0.0.1:8765/mcp`.
 
-On the agent side, an external server is just configuration ([`tools.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2ccbb53ef11fc1ca7daa102163c8e4250383570a/src/dep_doctor/tools.py)):
+On the agent side, an external server is just configuration ([`tools.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/49749854416779f02d254672ae447627a8b33664/src/dep_doctor/tools.py)):
 
 ```python
 def osv_server_config(settings: Settings) -> McpStdioServerConfig | McpHttpServerConfig:
@@ -457,7 +459,7 @@ Code for this part: branch [`part-4-external-mcp`](https://github.com/seanreed11
 
 This part puts Pydantic at both edges of the agent. Tool inputs are checked against rules before any handler runs, so a malformed package name never reaches PyPI or OSV. And the final answer stops being prose: it is an `AuditReport` that the SDK forces into a JSON schema and the program validates.
 
-The models live in [`models.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/d452786f881607b09d5fcf3eafa0135847ff9ac0/src/dep_doctor/models.py), shown here without their field descriptions:
+The models live in [`models.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/e6f3913dac397cdd60e854ca29c167cf1b054f4f/src/dep_doctor/models.py), shown here without their field descriptions:
 
 ```python
 PACKAGE_NAME_PATTERN = r"^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$"
@@ -493,7 +495,7 @@ PACKAGE_SCHEMA: dict[str, Any] = PackageQuery.model_json_schema()
 
 With the class, the tool still registers and still runs, but its schema has no properties, so nothing is checked. The handler validates again with `PackageQuery.model_validate(args)` for typed access, and turns a `ValidationError` into an error result. A test calls the tool with `""`, `"requests; rm -rf /"`, `"-leading-dash"` and a 101-character name, and checks that the index is never called.
 
-**Tool inputs, external.** `MCPServer` builds its schema from the function signature, so the same rules go on the parameters with `Annotated` ([`server.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/d452786f881607b09d5fcf3eafa0135847ff9ac0/src/osv_mcp/server.py)):
+**Tool inputs, external.** `MCPServer` builds its schema from the function signature, so the same rules go on the parameters with `Annotated` ([`server.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/e6f3913dac397cdd60e854ca29c167cf1b054f4f/src/osv_mcp/server.py)):
 
 ```python
 async def query_vulnerabilities(
@@ -508,7 +510,7 @@ async def query_vulnerabilities(
 output_format={"type": "json_schema", "schema": AuditReport.model_json_schema()},
 ```
 
-The agent then ends by calling a `StructuredOutput` tool with the report. The SDK validates it against the schema (JSON Schema draft-07; Pydantic's `$defs` and `$ref` output passes, and a test checks it with `jsonschema`'s `Draft7Validator`), asks the model to fix it if it doesn't match, and puts the result on `ResultMessage.structured_output`. The program validates it once more with Pydantic ([`agent.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/d452786f881607b09d5fcf3eafa0135847ff9ac0/src/dep_doctor/agent.py)):
+The agent then ends by calling a `StructuredOutput` tool with the report. The SDK validates it against the schema (JSON Schema draft-07; Pydantic's `$defs` and `$ref` output passes, and a test checks it with `jsonschema`'s `Draft7Validator`), asks the model to fix it if it doesn't match, and puts the result on `ResultMessage.structured_output`. The program validates it once more with Pydantic ([`agent.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/e6f3913dac397cdd60e854ca29c167cf1b054f4f/src/dep_doctor/agent.py)):
 
 ```python
 def parse_report(result: ResultMessage) -> AuditReport:
@@ -551,7 +553,7 @@ Code for this part: branch [`part-5-validation`](https://github.com/seanreed1111
 
 ## Testing an agent without an API key
 
-This section shows how 156 tests run in CI with no key and no model, and what they leave to the live tests.
+This section shows how 163 tests run in CI with no key and no model, and what they leave to the live tests.
 
 The trick is to fake only what you don't own, at the narrowest seam:
 
@@ -626,13 +628,13 @@ Each run stops once it has passed `DEP_DOCTOR_MAX_BUDGET_USD`, 0.50 US dollars b
 | zizmor | 1.33.1 | CI workflow check |
 | gitleaks | 8.30.1 | CI secret scan, checksum-verified |
 | Python | 3.12, 3.13, 3.14 | CI matrix; `requires-python = ">=3.12"` |
-| Repository | commit `d452786` | What every quoted file and the table above describe |
+| Repository | commit `e6f3913` | What every quoted file and the table above describe |
 
-The exact dependency tree, transitive packages included, is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/d452786f881607b09d5fcf3eafa0135847ff9ac0/uv.lock), and `uv sync --frozen` installs exactly that.
+The exact dependency tree, transitive packages included, is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/e6f3913dac397cdd60e854ca29c167cf1b054f4f/uv.lock), and `uv sync --frozen` installs exactly that.
 
 ## The pyproject.toml this post was written against
 
-This is the repository's [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/d452786f881607b09d5fcf3eafa0135847ff9ac0/pyproject.toml) exactly as it is at commit [`d452786`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/d452786f881607b09d5fcf3eafa0135847ff9ac0), on `part-5-validation`. Every dependency is pinned with `==`.
+This is the repository's [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/e6f3913dac397cdd60e854ca29c167cf1b054f4f/pyproject.toml) exactly as it is at commit [`e6f3913`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/e6f3913dac397cdd60e854ca29c167cf1b054f4f), on `part-5-validation`. Every dependency is pinned with `==`.
 
 ```toml
 [project]
