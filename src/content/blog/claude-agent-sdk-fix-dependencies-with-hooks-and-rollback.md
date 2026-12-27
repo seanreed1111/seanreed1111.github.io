@@ -13,7 +13,7 @@ tags: [agents, testing, tutorial]
 
 **The answer this post builds:** don't trust the agent, check it. Ordinary code compares every edit with a short list of allowed changes before it happens. The project's own tests decide whether the work is finished. And the program, not the AI, makes the final call to keep the changes or undo them.
 
-**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins) under the MIT license, with every version pinned. 285 automated tests run without an API key. The most important ones drive the real Claude Code program, with a scripted stand-in for the AI model. The one thing not yet tested is the agent with the real model making the decisions. The post says so wherever it matters.
+**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins) under the MIT license, with every version pinned. 296 automated tests run without an API key. The most important ones drive the real Claude Code program, with a scripted stand-in for the AI model. The one thing not yet tested is the agent with the real model making the decisions. The post says so wherever it matters.
 
 The rest of this post is for developers.
 
@@ -67,7 +67,9 @@ Each post in the series has its own folder with its own pins. This one started a
 | 3 | No finishing while the tests fail | [`f653f95`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/f653f957dc87a5be652dc20c2c2746860208f661/posts/02-fix-pins) |
 | 4 | A final decision and a rollback | [`4a69e8d`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/4a69e8dce1f6d9dfaff8d99ab2e2b2c0a019aad0/posts/02-fix-pins) |
 
-[`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/docs/architecture.md) covers the finished version piece by piece.
+[`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins/docs/architecture.md) covers the finished version piece by piece.
+
+Use the finished version if you want to run this. The commits of the four steps still have an older path check from post 1, which let Glob list file names outside the project when the path was `~`.
 
 The examples below need no key until the agent itself runs. For that you need a Claude API key, in `ANTHROPIC_API_KEY` or a `.env` file, or a logged-in Claude Code.
 
@@ -108,7 +110,7 @@ Upgrade plan
 
 > **From post 1:** the audit ends in an `AuditReport`, structured output that Pydantic validates ([part 5](/blog/claude-agent-sdk-walkthrough/#part-5-validated-tool-inputs-and-a-structured-report)). That was so another program could act on it. This is that program.
 
-A valid report is still something a model wrote. Validation says the fields have the right shape, not that they're true. So [`make_plan`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/src/dep_doctor/plan.py) checks each finding against the world:
+A valid report is still something a model wrote. Validation says the fields have the right shape, not that they're true. So [`make_plan`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins/src/dep_doctor/plan.py) checks each finding against the world:
 
 - **The pin** must exist in the project, in one place only, at the version the report claims.
 - **The highest allowed version**, the ceiling, comes from PyPI and not from the report.
@@ -274,7 +276,7 @@ async def hold_until_tests_pass(input_data, tool_use_id, context) -> HookJSONOut
     }
 ```
 
-[`Gate`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/src/dep_doctor/gate.py) runs the tests and remembers the result by the SHA-256 of `pyproject.toml`, so the same file is never tested twice. It also runs once before the agent starts. If the tests already fail, no later failure could be blamed on an upgrade, so `fix` stops there.
+[`Gate`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins/src/dep_doctor/gate.py) runs the tests and remembers the result by the SHA-256 of `pyproject.toml`, so the same file is never tested twice. It also runs once before the agent starts. If the tests already fail, no later failure could be blamed on an upgrade, so `fix` stops there.
 
 Here is the finished version, after step 4, on `order-emails`. Some lines are left out and long ones are shortened:
 
@@ -435,7 +437,7 @@ This section shows how to test hooks, permissions and rewinds for real, offline,
 
 > **From post 1:** fake what you don't own at the narrowest seam, and don't fake the SDK's internal `Transport` ([testing](/blog/claude-agent-sdk-walkthrough/#testing-an-agent-without-an-api-key)). Post 1's seam was a runner that yields hand-made messages. That can't show whether the CLI really ignores a crashed `Stop` hook, because the CLI never runs.
 
-The seam moves one level out, to the HTTP API. [`scripted_api.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/tests/scripted_api.py) is a small server on localhost that answers each `POST /v1/messages` with the next scripted turn, streamed in the format the API uses. The tests start the real bundled CLI and point it there:
+The seam moves one level out, to the HTTP API. [`scripted_api.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins/tests/scripted_api.py) is a small server on localhost that answers each `POST /v1/messages` with the next scripted turn, streamed in the format the API uses. The tests start the real bundled CLI and point it there:
 
 ```python
 env = {
@@ -465,7 +467,7 @@ assert run.pyproject == harness.original
 The server also records every request, which is how I found out where hook text ends up. When a page of documentation and your own assumption disagree, a test like this settles it for the exact version you've pinned.
 
 ```bash
-uv run pytest                                                  # offline: 285 tests
+uv run pytest                                                  # offline: 296 tests
 DEP_DOCTOR_TESTS_USE_NETWORK=true uv run pytest -m network -s  # real uv, PyPI and pytest, scripted model, free
 ```
 
@@ -526,13 +528,13 @@ DEP_DOCTOR_TESTS_USE_LIVE_API=true uv run pytest -m live tests/live/test_live_fi
 | uv | 0.14.0 | `required-version` in `pyproject.toml`; also runs the checks |
 | Python | 3.12, 3.13, 3.14 | CI matrix; `requires-python = ">=3.12"` |
 | requests, urllib3, jinja2 | 2.31.0, 1.26.18, 3.0.3 | The example's old pins; the run above ended on 2.34.2, 2.8.1 and 3.0.3 |
-| Repository | commit `f3c3fa0` | What the tables and links here describe, unless a step's commit is named |
+| Repository | commit `2219d56` | What the tables and links here describe, unless a step's commit is named |
 
-The exact dependency tree is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/uv.lock), and `uv sync --frozen` installs exactly that.
+The exact dependency tree is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins/uv.lock), and `uv sync --frozen` installs exactly that.
 
 ## The pyproject.toml this post was written against
 
-This is [`posts/02-fix-pins/pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins/pyproject.toml) exactly as it is at commit [`f3c3fa0`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/f3c3fa04cdc17d37e32ad4708dddf688168ecc2b/posts/02-fix-pins). Every dependency is pinned with `==`.
+This is [`posts/02-fix-pins/pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins/pyproject.toml) exactly as it is at commit [`2219d56`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/2219d567d03c93f1d309ff448e28161e81052a8e/posts/02-fix-pins). Every dependency is pinned with `==`.
 
 ```toml
 [project]
