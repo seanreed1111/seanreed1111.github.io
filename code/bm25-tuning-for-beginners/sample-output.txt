@@ -1,0 +1,127 @@
+$ PYTHONPATH=rag-over-sales-spreadsheets uv run spreadsheet_settings.py
+65 chunks. Row: 52 words. Table card: 133 words.
+Question words: ['which', 'shipment', 'held', 'up', 'strike', 'european', 'port']
+b=0.0  row  shipment 1.31, strike 1.31, port 1.31 = 3.93 (bm25s: 3.93)
+b=0.0  card shipment 1.31, strike 1.31, port 1.31 = 3.93 (bm25s: 3.93)
+b=0.75 row  shipment 1.16, strike 1.16, port 1.16 = 3.47 (bm25s: 3.47)
+b=0.75 card shipment 0.64, strike 0.64, port 0.64 = 1.93 (bm25s: 1.93)
+
+Right chunk first, out of 12
+  k1\b   0.0  0.25   0.4   0.5  0.75   1.0
+   0.3     9    12    12    12    12    12
+   0.6     9    12    12    12    12    12
+   0.9     9    12    12    12    12    12
+   1.2     9    12    12    12    12    12
+   1.5     9    12    12    12    12    12
+   2.0     9    12    12    12    12    12
+   3.0     9    12    12    12    12    12
+   5.0     9    12    12    12    12    12
+  10.0     9    12    12    12    12    12
+  25.0     9    12    12    12    12    12
+
+Reworded questions, rank of the right chunk at the default settings
+  None  Which delivery was delayed by a dockworker walkout?
+  3  Whose lights stop working after a while?
+  None  Which client is worried about storms?
+  None  Who wants more time to pay their invoices?
+  5  Which account stopped buying over a price disagreement?
+  1  Which shop would rather get a call than an email?
+
+$ uv run step_7_tune.py
+1000 reports, 761 questions
+
+Ranking quality on the tuning questions
+  k1\b    0.0   0.25    0.4    0.5   0.75    1.0
+   0.3  0.373  0.373  0.370  0.370  0.368  0.366
+   0.6  0.378  0.377  0.375  0.375  0.371  0.365
+   0.9  0.380  0.377  0.377  0.376  0.369  0.363
+   1.2  0.381  0.378  0.375  0.374  0.369  0.362
+   1.5  0.382  0.377  0.374  0.373  0.368  0.359
+   2.0  0.379  0.378  0.375  0.371  0.366  0.356
+   3.0  0.379  0.376  0.374  0.373  0.367  0.347
+   5.0  0.373  0.375  0.372  0.370  0.356  0.339
+  10.0  0.366  0.367  0.365  0.363  0.348  0.329
+  25.0  0.358  0.356  0.354  0.352  0.342  0.321
+
+Picked k1=1.5, b=0.0. On the 390 held-out questions:
+  top_result default 0.351, tuned 0.428, gain +0.077 (likely +0.035 to +0.119)
+  ranking    default 0.387, tuned 0.403, gain +0.016 (likely +0.006 to +0.026)
+
+$ uv run step_8_read_failures.py
+249 of 371 tuning questions have a wrong report first. The most common ones:
+  S0004-06142010000100015-1: first for 95 questions, 112 words
+  S0004-06142005000700014-1: first for 9 questions, 356 words
+  S1137-66272015000200019-2: first for 8 questions, 195 words
+
+Some of the questions it wrongly wins: ['Brucellosis, unspecified', 'Sepsis, unspecified organism', 'Chlamydial infection, unspecified', 'Cytomegaloviral disease, unspecified', 'Toxoplasmosis, unspecified']
+Question words, by how many of those questions have them: [('unspecified', 95), ('neoplasm', 17), ('malignant', 10), ('disease', 6)]
+
+The question 'Insomnia, unspecified' gets these first three reports:
+  1. S0004-06142010000100015-1: 3.25 points, wrong
+  2. S0365-66912006001000011-1: 2.41 points, wrong
+  3. S0210-48062005000300014-1: 2.06 points, right
+
+Reports that contain 'unspecified': 2
+Questions that contain it: 317
+
+$ uv run step_9_fix_the_words.py
+Default settings (k1 1.5, b 0.75)          tuning: top, ranking   held out: top, ranking
+  words as they are                        0.329  0.368            0.351  0.387
+  'unspecified' ignored                    0.442  0.407            0.479  0.427
+  and plural s dropped                     0.442  0.412            0.477  0.437
+  'unspecified' ignored, held-out top result: +0.128 (likely +0.092 to +0.164)
+  'unspecified' ignored, held-out ranking: +0.040 (likely +0.032 to +0.049)
+  and plural s dropped, held-out top result: -0.003 (likely -0.018 to +0.013)
+  and plural s dropped, held-out ranking: +0.010 (likely +0.004 to +0.016)
+
+53 questions share no word with any right report, so no setting can find one: ['Anogenital (venereal) warts', 'Chlamydial infection, unspecified', 'Candidal stomatitis', 'Candidal esophagitis']
+
+$ uv run step_9_fix_the_words.py --tune
+Ranking quality on the tuning questions
+  k1\b    0.0   0.25    0.4    0.5   0.75    1.0
+   0.3  0.411  0.413  0.411  0.412  0.411  0.409
+   0.6  0.412  0.414  0.415  0.415  0.413  0.409
+   0.9  0.412  0.413  0.416  0.415  0.411  0.407
+   1.2  0.411  0.414  0.414  0.412  0.410  0.405
+   1.5  0.411  0.413  0.410  0.410  0.407  0.400
+   2.0  0.406  0.412  0.411  0.407  0.404  0.398
+   3.0  0.403  0.406  0.408  0.407  0.402  0.386
+   5.0  0.395  0.400  0.402  0.402  0.390  0.377
+  10.0  0.385  0.391  0.393  0.391  0.379  0.363
+  25.0  0.377  0.379  0.379  0.379  0.371  0.353
+
+Picked k1=0.9, b=0.4. On the 390 held-out questions:
+  top_result default 0.479, tuned 0.490, gain +0.010 (likely -0.015 to +0.036)
+  ranking    default 0.427, tuned 0.432, gain +0.005 (likely -0.001 to +0.011)
+
+$ PYTHONPATH=rag-over-sales-spreadsheets uv run side_checks.py
+k1 table: points for 1, 2, 5 and 10 mentions, compared with one
+  k1=0.3: [1.0, 1.1, 1.2, 1.3]
+  k1=1.5: [1.0, 1.4, 1.9, 2.2]
+  k1=25: [1.0, 1.9, 4.3, 7.4]
+Rarity in the spreadsheet
+  order: 49 of 65, 0.29
+  customer: 48 of 65, 0.31
+  shipment: 2 of 65, 3.27
+  strike: 2 of 65, 3.27
+  port: 2 of 65, 3.27
+What does b = 0 change on the held-out questions, compared with the defaults?
+  all reports [390 questions]: top result +0.077 (+0.035 to +0.119), ranking +0.016 (+0.006 to +0.026)
+  without the one short report [390 questions]: top result -0.003 (-0.040 to +0.034), ranking +0.001 (-0.008 to +0.011)
+  questions with the word [174 questions]: top result +0.174 (+0.107 to +0.245), ranking +0.033 (+0.019 to +0.047)
+  questions without it [216 questions]: top result -0.002 (-0.047 to +0.044), ranking +0.002 (-0.011 to +0.015)
+  word ignored [390 questions]: top result -0.009 (-0.043 to +0.025), ranking +0.002 (-0.007 to +0.012)
+How often is the short report first, and where are the right insomnia reports?
+  defaults: first or tied for 192 of 761 questions, alone for 192; insomnia places [3, 4, 5, 6]
+  b = 0: first or tied for 90 of 761 questions, alone for 30; insomnia places [3, 3, 3, 3]
+  word ignored: first or tied for 5 of 761 questions, alone for 0; insomnia places [1, 2, 3, 4]
+b close to 0, k1 = 1.5, ranking quality on the tuning questions
+  {0.0: 0.3818, 0.05: 0.3825, 0.1: 0.3822, 0.15: 0.3807}
+Average length: 46 words per spreadsheet piece, 300 per report. 984 reports answer some question.
+Share of the right answers, shortest quarter of the reports to longest: [0.15, 0.21, 0.27, 0.36]
+'Calculus of kidney': 23 right reports, 0 contain 'calculus'
+Tuning again, with other ways to choose and split the questions
+  related codes together, original words: tuned on 380, picked (3.0, 0.0) [381 questions]: top result +0.102 (+0.062 to +0.145), ranking +0.010 (-0.001 to +0.021)
+  related codes together, word ignored: tuned on 380, picked (0.9, 0.5) [381 questions]: top result +0.026 (+0.003 to +0.052), ranking +0.008 (+0.001 to +0.014)
+  only questions that never had the word: tuned on 228, picked (0.9, 0.4) [216 questions]: top result +0.019 (-0.014 to +0.051), ranking +0.005 (-0.003 to +0.014)
+  200 random splits by family, word ignored: average gain top result +0.008 (better in 157, worse in 27), ranking +0.005
