@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.ruff_cache/
+
+# The two data repositories, cloned here by the setup commands
+rag-over-sales-spreadsheets/
+rag-source-datasets/

@@ -1,0 +1,12 @@
+[project]
+name = "bm25-tuning-for-beginners"
+version = "0.1.0"
+description = "Tune BM25 keyword search on questions with known answers, and read the failures first."
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = [
+    "bm25s==0.3.17",
+    "numpy==2.5.5",
+    "openpyxl==3.1.5",
+    "pydantic==2.14.4",
+]
