@@ -294,7 +294,7 @@ flowchart LR
   R["1,000 case reports"] --> C["Codes given by<br/>professional coders"]
   C --> A["Right answers:<br/>reports with the code"]
   T["Official<br/>code table"] --> Q["Question:<br/>the description"]
-  A --> S["761 questions with<br/>known answers"]
+  A --> S["761 questions,<br/>answers known"]
   Q --> S
 ```
 
@@ -409,7 +409,7 @@ flowchart LR
   S["Score"] --> F["Questions with a<br/>wrong first result"]
   F --> R["Which report<br/>won them?"]
   R --> W["Which word do<br/>they share?"]
-  W --> C["Cause: a rare word<br/>that means nothing"]
+  W --> C["A rare word that<br/>means nothing"]
 ```
 
 ## Step 9: fix the words, then tune again
@@ -450,7 +450,7 @@ flowchart LR
   W --> D
   Q -->|"no"| G["Grid search<br/>(tuning half)"]
   G --> H["Check once<br/>(held-out half)"]
-  H --> K["Keep the change only<br/>if the gain is clear"]
+  H --> K["Keep it only if<br/>the gain is clear"]
 ```
 
 ## How text is split into words
