@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mutmut-mutation-testing-for-beginners"
+version = "0.1.0"
+description = "Find out what passing tests miss, with mutmut, and use that to check the tests an AI agent writes."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+]
+
+[dependency-groups]
+dev = [
+    "mutmut==3.10.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.8",
+    "ty==1.5.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/refund_desk", "src/mutation_loop"]
+
+[project.scripts]
+trick-the-gate = "mutation_loop.demo:main"
+mutation-gate = "mutation_loop.ci_gate:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]  # so that a copy of this folder tests its own code
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["mutants", "cost-cap-run"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.environ".msg = "Read configuration through mutation_loop.settings."
+"os.getenv".msg = "Read configuration through mutation_loop.settings."
+
+[tool.ty.src]
+exclude = ["mutants", "steps", "cost-cap-run"]
+
+[tool.mutmut]
+source_paths = ["src/refund_desk"]
+pytest_add_cli_args_test_selection = ["tests/refund_desk"]
