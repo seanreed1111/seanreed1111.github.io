@@ -1,0 +1,54 @@
+# To use this, copy it to .github/workflows/ of a project like this one.
+# A pull request starts from the results of the last weekly run and re-tests what changed.
+# The weekly run starts from nothing, because the saved results can't see every kind of change.
+name: mutation testing
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mutmut:
+    name: Mutation tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: pipx install uv==0.11.32
+      - name: Install the locked packages
+        run: uv sync --locked
+      - name: Restore the last weekly results
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mutants
+          key: mutmut-${{ github.run_id }}
+          restore-keys: mutmut-
+      - name: Run the tests on the unchanged code first
+        run: uv run --locked pytest -q tests/refund_desk
+      - name: Forget old copies of the tests and old counts
+        run: rm -rf mutants/tests mutants/mutmut-cicd-stats.json
+      - name: Try the changes
+        run: uv run --locked mutmut run
+      - name: Write the counts
+        run: uv run --locked mutmut export-cicd-stats
+      - name: Save the weekly results
+        if: github.event_name == 'schedule'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mutants
+          key: mutmut-${{ github.run_id }}
+      - name: Fail when too many changes went unnoticed
+        run: uv run --locked mutation-gate
+        env:
+          MUTATION_ALLOWED_UNNOTICED: "0"

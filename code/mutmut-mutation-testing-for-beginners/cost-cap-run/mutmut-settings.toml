@@ -1,0 +1,7 @@
+
+[tool.mutmut]
+source_paths = ["src"]
+only_mutate = ["src/agentic_rag/budget.py", "src/agentic_rag/wallet.py"]
+also_copy = ["corpus", "README.md"]
+# A shared fixture takes seconds to load a search model, and mutmut's time limit doesn't know that.
+timeout_constant = 6.0
