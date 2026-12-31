@@ -604,7 +604,7 @@ I read all 48. For 31 of them, a test was missing. The other 17 I judged not wor
 | The reason "daily limit" becomes `None` | The caller can't tell why a question was refused |
 | Midnight in UTC becomes midnight wherever the server is | The daily budget resets at the wrong hour |
 
-The first one stung. There is a [test with exactly that promise in its name](https://github.com/seanreed1111/agentic-rag-step-by-step/blob/61e3a10157b0217940c31f264bf80feb397e879f/tests/test_wallet.py#L40): `test_one_user_cannot_use_up_anothers_money_but_everyone_shares_a_ceiling`. It only ever sets money aside. It never spends any, so the line that adds up spending could be wrong without a failure. **A test's name says what someone meant to check. A survivor says what it really checks.**
+The first one stung. There is a [test whose name promises exactly that](https://github.com/seanreed1111/agentic-rag-step-by-step/blob/61e3a10157b0217940c31f264bf80feb397e879f/tests/test_wallet.py#L40), that one user can't use up another's money. It only ever sets money aside. It never spends any, so the line that adds up spending could be wrong without a failure. **A test's name says what someone meant to check. A survivor says what it really checks.**
 
 The last one depends on where you run it. My cloud machine is set to UTC, so local midnight and UTC midnight are the same moment, and the mutant survives. With the clock set to New York, the existing tests kill it. If your survivors differ from a colleague's, compare your time zones.
 
@@ -726,7 +726,7 @@ This step is for people who use my Claude Code plugin, [python-dev-toolkit](/blo
 
 I fed the plugin's hook the same small edit with the switch off and on. The hook's message to Claude differs in one place, shown here in bold:
 
-> Run the `python-dev-toolkit:ai-code-validator` subagent on them and their changes since HEAD, and give it the user's request as the spec**, and ask it to run mutmut on the changed modules**.
+> Run the `python-dev-toolkit:ai-code-validator` subagent on them and their changes since HEAD, and give it the user's request as the spec, **and ask it to run mutmut on the changed modules**.
 
 So this is a request to a reviewer, not a gate. Nothing stops because of a survivor. Two limits to know about: the reviewer can only run mutmut if your project has it installed, and I tested the hook by itself, not in a full Claude Code session. The code is in [`gate.py`](https://github.com/seanreed1111/claude-plugins-for-python-devs/blob/b25cbbbe24b0929b0dcf88fcea485955cc123c85/hooks/gate.py#L754).
 
