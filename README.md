@@ -41,11 +41,11 @@ To add a post or project:
 
 1. Add a `### ` section to "The posts, in order" or "The projects", with a **Why:** and a **What:** paragraph. Mark unfinished work **(in progress)**.
 2. Under "The index by topic", add a row, or a link to an existing row, for each SDK feature that it uses. If no topic fits, add one with its **Why:** first.
-3. Add a row to "Versions". Link code at a full commit hash, not at `main`.
+3. Show the exact SDK version from the `pyproject.toml`, with no date: in a line right under the entry's heading (*SDK: `claude-agent-sdk` 0.2.200*), and in a row in "Versions". In the topic tables, a link to a post means 0.2.200, so put any other version in brackets after the link. Link code at a full commit hash, not at `main`.
 4. Add a line to "Start with your problem" if it answers a question that no line covers, and a box to the diagram if it builds on an earlier post.
 5. If it was under "Coming next", take it out there.
 6. Update "Contents" if a heading changed. Check that "Where it stands", at the top, is still true, and so is the last bullet of "Good to know", at the end. That bullet says that nothing has run with a real model yet. Keep the statement there, not at the top.
-7. In the new post, add the line that links to the index, as in the older ones, below "The rest of this post is for developers."
+7. In the new post, add the line that links to the index, as in the older ones, below "The rest of this post is for developers.", and name the SDK version near the top too.
 
 ## Add a project
 
