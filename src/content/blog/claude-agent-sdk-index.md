@@ -4,6 +4,7 @@ title: "Claude Agent SDK in Python: an index of everything I've built, and why"
 description: An AI agent can report success and be wrong, or read what it shouldn't. This index lists every post and project in which I use the Claude Agent SDK to deal with that, sorted by problem and by topic.
 pubDate: 2027-01-02
 isDateHidden: true
+isPinned: true
 topic: building-agents
 tags: [agents, mcp, testing]
 ---

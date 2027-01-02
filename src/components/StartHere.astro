@@ -1,0 +1,18 @@
+---
+// Posts with `isPinned: true` in their front matter, so new visitors find them however many posts
+// come later. Shows nothing when no post is pinned.
+import { getPosts } from '../lib';
+
+const pinned = (await getPosts()).filter((post) => post.data.isPinned);
+---
+{pinned.length > 0 && (
+  <section aria-labelledby="start-here">
+    <h2 id="start-here">Start here</h2>
+    {pinned.map((post) => (
+      <article class="card">
+        <h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+        <p>{post.data.description}</p>
+      </article>
+    ))}
+  </section>
+)}

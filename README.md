@@ -23,6 +23,8 @@ Source for Sean Reed's blog and portfolio, built with [Astro](https://astro.buil
 
 The file name becomes the URL: `/blog/my-post/`.
 
+`isPinned: true` keeps a post in the "Start here" box on the home and Blog pages, however many posts come later.
+
 Every post needs one `topic`, which is its heading on the Blog page. `tags` are optional, and each one links to a page of its posts. Both have to be in the lists in `src/taxonomy.ts`, or the build fails; to add one, add its name and a one-line description there.
 
 ## Keep the Agent SDK index current
