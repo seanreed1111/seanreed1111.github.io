@@ -17,6 +17,8 @@ tags: [agents, code-quality, tutorial]
 
 The rest of this post is for developers.
 
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
+
 ---
 
 This is post 3 of a series on the Claude Agent SDK for Python. [Post 1](/blog/claude-agent-sdk-walkthrough/) built `dep-doctor`, an agent that audits a project's dependencies. [Post 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/) let it fix them. Both showed code that makes the right choices. This one starts from code that makes the wrong ones, because that's what you'll meet in a pull request.

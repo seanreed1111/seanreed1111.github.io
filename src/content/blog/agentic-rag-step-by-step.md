@@ -19,6 +19,8 @@ tags: [rag, agents, tutorial]
 
 The rest of this post is for developers.
 
+This post writes its agent's loop by hand. [This index](/blog/claude-agent-sdk-index/) lists what I've built with the Claude Agent SDK instead, and why each part matters.
+
 ## Contents
 
 - [The job](#the-job)

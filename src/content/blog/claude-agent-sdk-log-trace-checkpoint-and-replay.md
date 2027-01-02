@@ -17,6 +17,8 @@ tags: [agents, code-quality, testing, tutorial]
 
 The rest of this post is for developers.
 
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
+
 ---
 
 This is post 7 of a series on the Claude Agent SDK for Python, and it can be read alone. [Post 6](/blog/why-ai-agents-fail-and-how-to-stop-it-in-code/) collected ten ways an agent fails and stopped each one in code. It left a question open: what about the failures you haven't thought of yet? You can't guard against those in advance. You can make sure that they leave a trail.
