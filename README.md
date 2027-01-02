@@ -44,7 +44,7 @@ To add a post or project:
 3. Add a row to "Versions". Link code at a full commit hash, not at `main`.
 4. Add a line to "Start with your problem" if it answers a question that no line covers, and a box to the diagram if it builds on an earlier post.
 5. If it was under "Coming next", take it out there.
-6. Update "Contents" if a heading changed. Check that "Where it stands", at the top, is still true.
+6. Update "Contents" if a heading changed. Check that "Where it stands", at the top, is still true, and so is the last bullet of "Good to know", at the end. That bullet says that nothing has run with a real model yet. Keep the statement there, not at the top.
 7. In the new post, add the line that links to the index, as in the older ones, below "The rest of this post is for developers."
 
 ## Add a project

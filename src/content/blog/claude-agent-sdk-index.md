@@ -13,7 +13,7 @@ tags: [agents, mcp, testing]
 
 **What it is:** the index to my work on that problem. Everything here is built in Python with the Claude Agent SDK, Anthropic's toolkit for building agents. Each entry starts with why it matters and then says what I built. You can look things up by the problem you have, by post or by topic.
 
-**Where it stands:** all the code is public under the MIT license, with exact versions. Automated tests use a scripted stand-in for the AI model, a small program that plays the AI's part. No post or project here has been run with a real, paid model yet. So the tests show what the code around the AI does, and not how well a real AI does the job. Projects that aren't finished are marked **in progress**.
+**Where it stands:** all the code is public under the MIT license, with exact versions. Automated tests use a scripted stand-in for the AI model, a small program that plays the AI's part. Projects that aren't finished are marked **in progress**.
 
 The rest of this post is for developers.
 
@@ -54,6 +54,7 @@ The rest of this post is for developers.
 - [Coming next](#coming-next)
 - [Dos and don'ts](#dos-and-donts)
 - [Versions](#versions)
+- [Good to know](#good-to-know)
 
 ## Start with your problem
 
@@ -424,4 +425,7 @@ These come back in nearly every entry. Each links to the place where you can see
 | Loan amendment agent, in progress | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/pyproject.toml) |
 | Related: agentic RAG by hand | none, `anthropic` 2.25.0 | none | [`pyproject.toml`](https://github.com/seanreed1111/agentic-rag-step-by-step/blob/61e3a10157b0217940c31f264bf80feb397e879f/pyproject.toml) |
 
-Links to code go to one commit, so that they still show what this page describes after the code has moved on.
+## Good to know
+
+- Links to code go to one commit, so that they still show what this page describes after the code has moved on.
+- No post or project here has been run with a real, paid model yet. So the tests show what the code around the AI does, and not how well a real AI does the job.
