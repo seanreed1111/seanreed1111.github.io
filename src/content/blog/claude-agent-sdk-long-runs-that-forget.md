@@ -17,7 +17,7 @@ tags: [claude-agent-sdk, reliability]
 
 Here is the problem and the plan in 58 seconds. The video is silent and has captions, and everything in it is also in the text.
 
-<video controls preload="none" playsinline width="1280" height="720" poster="/videos/lesson-08-long-runs-that-forget-poster.png" aria-label="Explainer: why an agent forgets its rules in a long run, and the six steps that fix it. 58 seconds, silent, with captions.">
+<video controls preload="none" playsinline width="1280" height="960" poster="/videos/lesson-08-long-runs-that-forget-poster.png" aria-label="Explainer: why an agent forgets its rules in a long run, and the six steps that fix it. 58 seconds, silent, with captions.">
   <source src="/videos/lesson-08-long-runs-that-forget.mp4" type="video/mp4">
   Your browser can't play this video. <a href="/videos/lesson-08-long-runs-that-forget.mp4">Download it</a> instead.
 </video>
