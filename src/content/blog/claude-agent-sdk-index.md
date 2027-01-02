@@ -34,6 +34,7 @@ The rest of this post is for developers.
   - [Post 6: why agents fail, and what code can stop](#post-6-why-agents-fail-and-what-code-can-stop)
   - [Post 7: find out what went wrong, and see it again](#post-7-find-out-what-went-wrong-and-see-it-again)
   - [Post 8: long runs that forget their rules](#post-8-long-runs-that-forget-their-rules)
+  - [Post 9: skills that really load](#post-9-skills-that-really-load)
 - [The projects](#the-projects)
   - [Credit agreement agent (in progress)](#credit-agreement-agent-in-progress)
   - [Loan amendment agent (in progress)](#loan-amendment-agent-in-progress)
@@ -42,6 +43,7 @@ The rest of this post is for developers.
   - [Did the run work?](#did-the-run-work)
   - [Which tools exist?](#which-tools-exist)
   - [Giving the agent your own tools](#giving-the-agent-your-own-tools)
+  - [Giving the agent your guidelines](#giving-the-agent-your-guidelines)
   - [Who says yes?](#who-says-yes)
   - [Hooks: rules the agent can't skip](#hooks-rules-the-agent-cant-skip)
   - [What a run loads, and whose words it reads](#what-a-run-loads-and-whose-words-it-reads)
@@ -81,6 +83,8 @@ Most people arrive with something that went wrong, and not with the name of an S
 | My runs go wrong in ways that I can't make happen again | Post 7, [step 4](/blog/claude-agent-sdk-log-trace-checkpoint-and-replay/#step-4-recordings-the-models-answers) and [step 5](/blog/claude-agent-sdk-log-trace-checkpoint-and-replay/#step-5-replay-the-same-run-again) |
 | In a long run, my agent forgot a rule that I gave it | [Post 8](/blog/claude-agent-sdk-long-runs-that-forget/), which opens with a one-minute video |
 | My process restarted, and the agent lost what the user had said | [Post 8, step 7](/blog/claude-agent-sdk-long-runs-that-forget/#step-7-survive-a-restart) |
+| My agent has guidelines, and it doesn't follow them | [Post 9](/blog/claude-agent-sdk-skills-that-really-load/), which opens with a one-minute video |
+| Somebody offers me a skill or a plugin, and I don't know what it can do | [Post 9, step 8](/blog/claude-agent-sdk-skills-that-really-load/#step-8-a-skill-you-didnt-write) |
 | I want to test my agent without paying for a model | [Post 2, testing](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#testing-hooks-and-rewinds-without-an-api-key) |
 
 ## How the pieces build on each other
@@ -90,7 +94,7 @@ You don't have to read everything in order, and it helps to know what leans on w
 ```mermaid
 flowchart TB
   accTitle: How the posts and projects build on each other
-  accDescr: Post 1 leads to posts 2, 3, 4 and 5. Posts 2 and 4 lead to post 6, post 4 also leads to post 5, and posts 2 and 6 lead to post 7. Posts 5 and 6 lead to post 8. The loan agent reuses code from posts 5 and 7. The credit agreement agent stands on its own.
+  accDescr: Post 1 leads to posts 2, 3, 4 and 5. Posts 2 and 4 lead to post 6, post 4 also leads to post 5, and posts 2 and 6 lead to post 7. Posts 5 and 6 lead to post 8. Posts 3, 6 and 8 lead to post 9. The loan agent reuses code from posts 5 and 7. The credit agreement agent stands on its own.
   P1["Post 1: a first agent that only reads"]
   P2["Post 2: edits, checked and undone"]
   P3["Post 3: review any agent script"]
@@ -99,6 +103,7 @@ flowchart TB
   P6["Post 6: why agents fail, and what stops it"]
   P7["Post 7: record and replay a run"]
   P8["Post 8: long runs that forget"]
+  P9["Post 9: skills that really load"]
   L["Loan agent (in progress)"]
   C["Credit agreement agent (in progress)"]
   P1 --> P2
@@ -112,6 +117,9 @@ flowchart TB
   P6 --> P7
   P5 --> P8
   P6 --> P8
+  P3 --> P9
+  P6 --> P9
+  P8 --> P9
   P5 --> L
   P7 --> L
 ```
@@ -120,7 +128,7 @@ If you're new to the SDK, read post 1 and then post 3. Post 1 shows an agent bui
 
 ## The posts, in order
 
-One example runs through the first seven posts, because a new idea is easier to see in a program you already know. It's `dep-doctor`, an agent that looks after the outdated libraries of a Python project. Post 8 starts a new one, because `dep-doctor`'s jobs are too short to show its problem. Each post starts from a problem the last ones left open. The code is in [claude-agent-sdk-walkthrough](https://github.com/seanreed1111/claude-agent-sdk-walkthrough), one folder per post.
+One example runs through the first seven posts, because a new idea is easier to see in a program you already know. It's `dep-doctor`, an agent that looks after the outdated libraries of a Python project. Posts 8 and 9 each start a new one, because `dep-doctor` can't show their problems: its jobs are short, and it has no guidelines to follow. Each post starts from a problem the last ones left open. The code is in [claude-agent-sdk-walkthrough](https://github.com/seanreed1111/claude-agent-sdk-walkthrough), one folder per post.
 
 ### Post 1: a first agent that only reads
 
@@ -186,6 +194,14 @@ One example runs through the first seven posts, because a new idea is easier to 
 
 **What:** [Long runs that forget: keep a Claude agent's rules where no summary can lose them](/blog/claude-agent-sdk-long-runs-that-forget/) lets an agent delete folders under legal hold, and then finds a safe place for each thing that it has to know: the rules, what the person said, and what is done. It also survives a restart, and more notes than a hook can put back. It opens with a short video, and steps 1 to 6 are a [lesson that you can work through](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/docs/lesson-long-runs-that-forget.md), with a free check after each step.
 
+### Post 9: skills that really load
+
+*SDK: `claude-agent-sdk` 0.2.205*
+
+**Why:** a skill is a guideline that an agent opens when it needs it. If it's never found, or never opened, nothing fails. The agent decides without your rules, and says that it followed them.
+
+**What:** [Skills that really load: make a Claude agent open its guidelines, and prove it](/blog/claude-agent-sdk-skills-that-really-load/) repairs a help desk agent that pays back money against the shop's rules. It checks that the skills are there before the first ticket, records which ones were opened, and refuses a refund that breaks a limit. Then it has the agent open them again after a summary, and shows what a plugin from somebody else can do on your machine. It opens with a short video, and steps 1 to 6 are a [lesson that you can work through](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/58cc8597b0cdbbd671ba26af37f2ea14bfa472bc/posts/09-skills-that-load/docs/lesson-skills-that-really-load.md), with a free check after each step.
+
 ## The projects
 
 A teaching example stays small on purpose. These projects take the same ideas to harder jobs, where the documents are long, a crash in the middle mustn't lose the work, or a person has to answer for the result.
@@ -218,7 +234,7 @@ A teaching example stays small on purpose. These projects take the same ideas to
 
 This part is for looking things up. Each topic says why you'd care, and then which piece of the SDK does what and where I use it. "Credit agent" and "loan agent" link to the code of the two projects above.
 
-A row describes the SDK version of what it links to. For posts 1 to 7 that's 0.2.200. Links to post 8 and to the projects show theirs, because they use later ones.
+A row describes the SDK version of what it links to. For posts 1 to 7 that's 0.2.200. Links to posts 8 and 9 and to the projects show theirs, because they use later ones.
 
 ### Did the run work?
 
@@ -261,6 +277,19 @@ A row describes the SDK version of what it links to. For posts 1 to 7 that's 0.2
 | Tool search | Loading tool definitions only when they're needed. The loan agent switches it off | [Post 1, part 3](/blog/claude-agent-sdk-walkthrough/#part-3-a-custom-tool-as-an-in-process-mcp-server), [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/options.py) (0.2.205) |
 | A tool for raw output | Handing text from outside to the model as data, and not as guidance | [Post 2, step 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#step-2-quick-feedback-after-each-edit) |
 
+### Giving the agent your guidelines
+
+**Why:** rules that are always in the prompt cost money and attention in every request. Skills are only opened when they're needed, and each of the things that can go wrong on the way goes wrong in silence.
+
+| Piece | What it's for | Where |
+|---|---|---|
+| `plugins`, `skills`, the tool `Skill` | Getting a skill to the model. All three have to be right, and a mistake raises no error | [Post 9, step 1](/blog/claude-agent-sdk-skills-that-really-load/#step-1-get-the-skills-to-the-model) (0.2.205) |
+| `PostToolUse` on `Skill` | A record of which skills were really opened | [Post 9, step 2](/blog/claude-agent-sdk-skills-that-really-load/#step-2-report-what-was-opened) (0.2.205) |
+| The `description` in `SKILL.md` | Telling the model when to open it | [Post 9, step 3](/blog/claude-agent-sdk-skills-that-really-load/#step-3-say-when-to-open-it) (0.2.205) |
+| `Read(//folder/**)` in `allowed_tools` | Letting the model read the files of a skill. The folder where the agent works is readable without a rule | [Post 9, step 4](/blog/claude-agent-sdk-skills-that-really-load/#step-4-let-it-read-the-skills-files) (0.2.205) |
+| `get_context_usage()` | Checking before the first request, without a model, that the skills are on offer | [Post 9, step 5](/blog/claude-agent-sdk-skills-that-really-load/#step-5-check-before-the-first-ticket) (0.2.205) |
+| `skills=[]` | Keeping out skills that you didn't choose | [What a run loads](#what-a-run-loads-and-whose-words-it-reads), below |
+
 ### Who says yes?
 
 **Why:** something has to approve what an agent does, and at night nobody is there. If neither the code nor a settings file answers, a call that needs approval is refused, and the run still ends as if all went well.
@@ -279,7 +308,7 @@ A row describes the SDK version of what it links to. For posts 1 to 7 that's 0.2
 
 | Piece | What it's for | Where |
 |---|---|---|
-| `PreToolUse` | Refusing a call before it happens | [Post 1, part 2](/blog/claude-agent-sdk-walkthrough/#part-2-built-in-tools-behind-a-permission-gate), [post 3, choice 6](/blog/claude-agent-sdk-read-any-script/#choice-6-does-the-guard-run), [post 8, step 6](/blog/claude-agent-sdk-long-runs-that-forget/#step-6-refuse-in-code) (0.2.205) |
+| `PreToolUse` | Refusing a call before it happens | [Post 1, part 2](/blog/claude-agent-sdk-walkthrough/#part-2-built-in-tools-behind-a-permission-gate), [post 3, choice 6](/blog/claude-agent-sdk-read-any-script/#choice-6-does-the-guard-run), [post 8, step 6](/blog/claude-agent-sdk-long-runs-that-forget/#step-6-refuse-in-code) and [post 9, step 6](/blog/claude-agent-sdk-skills-that-really-load/#step-6-refuse-in-code) (both 0.2.205) |
 | `updatedInput` | Letting a call through with a different input | [Post 4, what goes in](/blog/claude-agent-sdk-supervisor-subagents-and-pydantic-contracts/#what-goes-in) |
 | `PostToolUse` | Telling the model something after a call. It can't undo the call | [Post 2, step 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#step-2-quick-feedback-after-each-edit) |
 | `updatedToolOutput` | Replacing what the model reads after a call, such as a subagent's closing words with its checked report | [Post 4, what comes out](/blog/claude-agent-sdk-supervisor-subagents-and-pydantic-contracts/#what-comes-out) |
@@ -295,10 +324,12 @@ A row describes the SDK version of what it links to. For posts 1 to 7 that's 0.2
 | Piece | What it's for | Where |
 |---|---|---|
 | `setting_sources=[]`, `strict_mcp_config=True` | Keeping out settings and tool servers that you didn't choose. What an organization manages centrally still loads | [Post 3, choice 4](/blog/claude-agent-sdk-read-any-script/#choice-4-what-does-it-load) |
-| `verbatim_prompts=True` | Keeping `@file` in somebody's text from being replaced by that file | [Post 3, choice 5](/blog/claude-agent-sdk-read-any-script/#choice-5-whose-words-are-these), [post 5, the files](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#the-files) |
+| `verbatim_prompts=True` | Keeping `@file` in somebody's message from being replaced by that file. It doesn't help against `@file` in the text of a skill ([post 9, step 8](/blog/claude-agent-sdk-skills-that-really-load/#what-a-plugin-can-do-to-you), 0.2.205) | [Post 3, choice 5](/blog/claude-agent-sdk-read-any-script/#choice-5-whose-words-are-these), [post 5, the files](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#the-files) |
 | `CLAUDE_CODE_DISABLE_AUTO_MEMORY` | Switching off the notes that Claude Code keeps about a folder | [Post 1, part 1](/blog/claude-agent-sdk-walkthrough/#part-1-a-first-agent-with-query-and-claudesdkclient) |
 | `system_prompt` | Your own instructions, or those of Claude Code. A resumed conversation keeps its old ones unless you say otherwise | [Post 3, choice 4](/blog/claude-agent-sdk-read-any-script/#choice-4-what-does-it-load), [post 5, step 2](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#step-2-remembering) |
 | `skills=[]` | Keeping out skills that you didn't choose | [Credit agent](https://github.com/seanreed1111/agentic-credit-rag/blob/a4a55cdfd37f6e7936367f56fcdc15c5db39122d/src/agentic_credit_rag/options.py) (0.2.204), [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/options.py) (0.2.205) |
+| `disableAllHooks`, in `settings` | Keeping a plugin's or a skill's own hooks from running commands on your machine. Hooks that you register in Python stay on | [Post 9, step 8](/blog/claude-agent-sdk-skills-that-really-load/#what-a-plugin-can-do-to-you) (0.2.205) |
+| A `PreToolUse` guard for each tool | Holding a limit that a skill could widen with its `allowed-tools`. It sees only calls that the model makes | [Post 9, step 8](/blog/claude-agent-sdk-skills-that-really-load/#limits-that-hold-anyway) (0.2.205) |
 | `env` | Passing the API key to the run. It adds to your shell's environment and doesn't replace it | [Post 1, setup](/blog/claude-agent-sdk-walkthrough/#setup-one-settings-object-and-your-api-key), [post 3, choice 4](/blog/claude-agent-sdk-read-any-script/#choice-4-what-does-it-load) |
 | `cli_path` | Starting Claude Code through a script that drops everything else from the shell | [Loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/launcher.py) (0.2.205) |
 
@@ -382,6 +413,7 @@ Two details go beyond what the SDK documents: that a message from `PreCompact` s
 | `PreCompact` hook | Asking for certain things to be kept in the summary | [Post 8, step 5](/blog/claude-agent-sdk-long-runs-that-forget/#step-5-ask-the-summary-for-the-rest), [loan agent, compaction](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/compaction.py) (both 0.2.205) |
 | The limit of 10,000 characters per hook | Knowing how much can be put back, and what to do with more | [Post 8, step 8](/blog/claude-agent-sdk-long-runs-that-forget/#step-8-when-there-is-too-much-to-put-back) (0.2.205) |
 | A tool that lists what is left | Progress that no summary can lose, on a job of any length | [Post 8, step 8](/blog/claude-agent-sdk-long-runs-that-forget/#progress-doesnt-have-to-be-put-back) (0.2.205) |
+| `PreCompact` hook, and a mark | Having skills opened again after a summary, because a long one comes back without its end | [Post 9, step 7](/blog/claude-agent-sdk-skills-that-really-load/#step-7-a-long-day) (0.2.205) |
 | A tool for notes | Letting the agent write down what it has read | [Loan agent, job tools](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/mcp_servers/job.py) (0.2.205) |
 
 ### People who decide
@@ -424,12 +456,11 @@ Two details go beyond what the SDK documents: that a message from `PreCompact` s
 
 ## Coming next
 
-The index shows gaps as well as work. These four are the ones I want to fill next, in this order. **None of them is written yet.**
+The index shows gaps as well as work. These three are the ones I want to fill next, in this order. **None of them is written yet.**
 
-1. **Skills that really load.** *Why:* a skill, a folder of instructions that an agent opens when it needs them, does nothing if it never opens. *What:* an agent that uses skills, and a test that shows that it did.
-2. **Tools the model uses well.** *Why:* an agent with many tools can pick the wrong one, or get stuck on an error it can't read. *What:* a badly designed set of tools, made better one change at a time.
-3. **Approvals that can wait for days.** *Why:* the person who has to say yes may be away until Monday, and no program should have to keep running until then. *What:* an agent that stops, waits and goes on after the answer. The loan agent already works this way, with its own database and job queue, but no post shows how to build it.
-4. **A real sandbox.** *Why:* a list of forbidden commands is never complete. *What:* an agent that can run commands where they can't do harm.
+1. **Tools the model uses well.** *Why:* an agent with many tools can pick the wrong one, or get stuck on an error it can't read. *What:* a badly designed set of tools, made better one change at a time.
+2. **Approvals that can wait for days.** *Why:* the person who has to say yes may be away until Monday, and no program should have to keep running until then. *What:* an agent that stops, waits and goes on after the answer. The loan agent already works this way, with its own database and job queue, but no post shows how to build it.
+3. **A real sandbox.** *Why:* a list of forbidden commands is never complete. *What:* an agent that can run commands where they can't do harm.
 
 ## Dos and don'ts
 
@@ -444,6 +475,8 @@ These come back in nearly every entry. Each links to the place where you can see
 ✅ **Do** set `max_turns` and `max_budget_usd` on every agent, and name the model in full ([post 3](/blog/claude-agent-sdk-read-any-script/#choice-7-what-stops-it-and-which-model-is-it)).
 
 ✅ **Do** keep what the person says in your own program, and put it back after every summary and every restart ([post 8](/blog/claude-agent-sdk-long-runs-that-forget/#step-3-put-back-what-the-person-said)).
+
+✅ **Do** check before the first request that the model is offered every skill that it needs ([post 9](/blog/claude-agent-sdk-skills-that-really-load/#step-5-check-before-the-first-ticket)).
 
 ❌ **Don't** take `subtype="success"` for a finished job ([post 3](/blog/claude-agent-sdk-read-any-script/#choice-1-did-it-work)).
 
@@ -467,6 +500,7 @@ These come back in nearly every entry. Each links to the place where you can see
 | Post 6 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/6fe350ade98847be97e271166896e2b894c143a2/posts/06-failure-modes/pyproject.toml) |
 | Post 7 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/7e410ca8dc85f888b5c327fc40e6ab4afd6afa69/posts/07-record-and-replay/pyproject.toml) |
 | Post 8 | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/pyproject.toml) |
+| Post 9 | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/58cc8597b0cdbbd671ba26af37f2ea14bfa472bc/posts/09-skills-that-load/pyproject.toml) |
 | Credit agreement agent, in progress | 0.2.204 | 2.1.357 | [`pyproject.toml`](https://github.com/seanreed1111/agentic-credit-rag/blob/a4a55cdfd37f6e7936367f56fcdc15c5db39122d/pyproject.toml) |
 | Loan amendment agent, in progress | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/pyproject.toml) |
 | Related: agentic RAG by hand | none, `anthropic` 2.25.0 | none | [`pyproject.toml`](https://github.com/seanreed1111/agentic-rag-step-by-step/blob/61e3a10157b0217940c31f264bf80feb397e879f/pyproject.toml) |
