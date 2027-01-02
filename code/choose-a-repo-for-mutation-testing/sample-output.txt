@@ -1,0 +1,136 @@
+
+agentic-code-review-bot
+decisions  decorated  test files  file
+       78          0           2  src/review_bot/policy.py
+       58          4           5  src/review_bot/proof/sandbox.py
+       55          0           1  src/review_bot/proof/check_test.py
+       38          0           3  src/review_bot/evaluation/check.py
+       36          4           9  src/review_bot/repo/git_repo.py
+
+agentic-credit-rag
+decisions  decorated  test files  file
+       27          0           1  src/agentic_credit_rag/evaluation.py
+       17          0           3  src/agentic_credit_rag/agent.py  (claude_agent_sdk)
+       14          0           1  src/agentic_credit_rag/cli.py  (anthropic, httpx2)
+       12          0           4  src/agentic_credit_rag/tools.py  (claude_agent_sdk)
+       11          5           6  src/agentic_credit_rag/models.py
+
+agentic-rag-step-by-step
+decisions  decorated  test files  file
+       50          0           3  src/agentic_rag/tools.py  (anthropic)
+       23          0           2  src/agentic_rag/loop.py  (anthropic)
+       22          0           3  src/agentic_rag/standin.py  (anthropic)
+       17          0           5  src/agentic_rag/steps.py  (anthropic)
+       14          0           2  src/agentic_rag/wallet.py
+
+claude-agent-sdk-walkthrough
+decisions  decorated  test files  file
+       59          0           4  posts/07-record-and-replay/src/dep_doctor/guards.py  (claude_agent_sdk)
+       56          0           4  posts/07-record-and-replay/src/dep_doctor/fix.py  (claude_agent_sdk)
+       46          0           4  posts/06-failure-modes/src/dep_doctor/guards.py  (claude_agent_sdk)
+       45          1           2  posts/07-record-and-replay/src/runlog/recorder.py  (claude_agent_sdk)
+       36          5           3  posts/07-record-and-replay/src/dep_doctor/again.py  (claude_agent_sdk)
+
+claude-plugins-for-python-devs
+decisions  decorated  test files  file
+      333          0           0  hooks/gate.py  (subprocess)
+      165          0           2  plugins/code-health/server/src/codehealth/analysis.py
+      142          0           0  hooks/diagram_check.py  (subprocess)
+       92          0           0  plugins/dev-blog/scripts/check_post.py
+       63          1           4  plugins/code-health/server/src/codehealth/analyzer.py
+
+credit-agreement-rag
+decisions  decorated  test files  file
+       33          0           1  src/credit_agreement_rag/evaluation.py  (subprocess)
+       28          0           2  src/credit_agreement_rag/parsing.py
+       19          0           1  src/credit_agreement_rag/download.py  (httpx2)
+       13          0           2  src/credit_agreement_rag/chunking.py
+       12          1           2  src/credit_agreement_rag/evalset.py
+
+credit-news-agent
+decisions  decorated  test files  file
+       41          0           0  src/credsim/ui/dashboard.py  (streamlit)
+       28          0           2  src/credsim/adapters/llm/fake_model.py
+       28          4           6  src/credsim/app.py
+       26          0           0  docs/build_architecture.py
+       26          0           2  src/credsim/domain/rules.py
+
+durable-loan-agent-mcp-hitl
+decisions  decorated  test files  file
+      148          1           4  src/loan_desk/loanbook/service.py  (sqlalchemy)
+       90         20           1  src/loan_desk/api/proposal_pages.py  (fastapi, sqlalchemy)
+       80          2           6  src/loan_desk/jobs/filing_loop.py
+       72          0           7  src/loan_desk/agent/job_state.py
+       72          0           2  src/loan_desk/mcp_servers/identity.py  (mcp)
+
+icd10-codes
+decisions  decorated  test files  file
+       31          1           1  src/icd10_codes/benchmark.py
+       30          0           5  src/icd10_codes/retriever.py
+       24          0           6  src/icd10_codes/cdc_files.py
+       24          0           2  src/icd10_codes/index_defaults.py
+       23          1           1  src/icd10_codes/note_eval.py
+
+idempotent-ingestion-pipeline
+decisions  decorated  test files  file
+       23          0          13  src/ingest/parsers.py
+       17          0           2  src/ingest/documents.py  (sqlalchemy)
+       15          0          10  src/ingest/chunking.py
+       13          0           3  src/ingest/metadata.py  (httpx2)
+       12          0           1  src/ingest/demo.py  (httpx2, subprocess)
+
+llm-gateway-failure-lab
+decisions  decorated  test files  file
+       27          0           3  gateway/providers.py  (anthropic, httpx2)
+       18          1           9  standin/server.py  (fastapi)
+       14          0           3  gateway/shared/postgres.py  (asyncpg)
+       12          0           2  drills/two_copies.py  (httpx2)
+       12          0           1  gateway/attempt.py
+
+mcdonalds-drive-thru-bot
+decisions  decorated  test files  file
+       38          1           2  src/orchestrator/orchestrator/models.py
+       37          0           0  scripts/run_eval.py  (langfuse, langgraph)
+       27          0           1  src/orchestrator/orchestrator/graph.py  (langfuse, langgraph)
+       21          0           0  scripts/csv_to_json_v4.py
+       10          0           0  src/orchestrator/orchestrator/main.py  (langfuse, langgraph)
+
+ollama-fda-label-rag
+decisions  decorated  test files  file
+       47          2           1  reference/src/keyless_rag/parse/spl.py
+       23          0           1  reference/src/keyless_rag/gate.py
+       18          0           2  reference/src/keyless_rag/answer.py
+       18          0           2  reference/src/keyless_rag/indexer.py  (httpx2)
+       12          0           1  reference/src/keyless_rag/smoke.py  (httpx2)
+
+rag-drug-prescribing-info
+decisions  decorated  test files  file
+       68          1          15  src/drug_rag/index/search.py
+       58          0           2  src/drug_rag/cli.py
+       42          0           5  src/drug_rag/plan/analyze.py
+       40          0           5  src/drug_rag/index/store.py  (chromadb)
+       39          2           6  src/drug_rag/parse/spl.py
+
+rag-over-sales-spreadsheets
+decisions  decorated  test files  file
+       71          0           0  docs/sketches/evals-and-setup/evalkit/slices.py  (httpx2)
+       62          1           1  xlrag/parse.py
+       37          0           1  xlrag/chunks.py
+       35          0           3  xlrag/sql.py  (duckdb)
+       26          0           0  docs/sketches/evals-and-setup/tool_sketches.py  (duckdb)
+
+rag-source-datasets
+decisions  decorated  test files  file
+       47          0           1  scripts/eval_adapters.py  (sqlite3)
+       34          0           0  src/rag_source_datasets/cli.py
+       26          0           2  src/rag_source_datasets/download.py  (httpx2)
+       18          0           1  scripts/build_agent_files.py
+       18          0           1  scripts/eval_cases.py
+
+toy-agent-harness
+decisions  decorated  test files  file
+      109          0           3  src/intermediate_agentic_harness/models.py
+       77          0           2  src/intermediate_agentic_harness/harness.py
+       59          0           5  src/intermediate_agentic_harness/openai_model.py  (openai)
+       54          1           3  src/intermediate_agentic_harness/session_log.py
+       51          0           0  src/intermediate_agentic_harness/observability.py
