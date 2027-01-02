@@ -17,6 +17,8 @@ tags: [agents, mcp, tutorial]
 
 The rest of this post is for developers.
 
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
+
 This is post 1 of a series. [Post 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/) lets the same agent fix the pins, and undoes the change when the tests fail.
 
 ---

@@ -17,6 +17,8 @@ tags: [agents, code-quality, testing, tutorial]
 
 The rest of this post is for developers.
 
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
+
 ---
 
 This is post 6 of a series on the Claude Agent SDK for Python, and it can be read alone. [Post 1](/blog/claude-agent-sdk-walkthrough/) built `dep-doctor`, an agent that audits a project's dependencies. [Post 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/) let it fix them, [post 3](/blog/claude-agent-sdk-read-any-script/) was about reading other people's agent code, [post 4](/blog/claude-agent-sdk-supervisor-subagents-and-pydantic-contracts/) led a team of agents, and [post 5](/blog/claude-agent-sdk-serve-many-users-with-fastapi/) served many users. This one starts from the research and asks what a developer can do with it.

@@ -13,6 +13,8 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     // true hides the dates on the post and in post lists; pubDate still orders posts and feeds RSS.
     isDateHidden: z.boolean().default(false),
+    // true keeps the post in the "Start here" box on the home and Blog pages, whatever its date.
+    isPinned: z.boolean().default(false),
     // Both lists are in src/taxonomy.ts. The Blog page groups posts by topic; each tag has a page.
     topic: z.enum(TOPIC_IDS),
     tags: z.array(z.enum(TAG_IDS)).default([]),

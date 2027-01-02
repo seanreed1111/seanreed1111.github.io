@@ -17,6 +17,8 @@ tags: [agents, testing, tutorial]
 
 The rest of this post is for developers.
 
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
+
 ---
 
 This is post 2 of a series on the Claude Agent SDK for Python, and [post 3](/blog/claude-agent-sdk-read-any-script/) is about reviewing agent code you didn't write. [Post 1](/blog/claude-agent-sdk-walkthrough/) built `dep-doctor` as a read-only auditor: it reads a project's pins, looks up new versions and advisories, and returns a validated report. You can follow this post without it, but it leans on ideas from there. Each time one comes back, a note like this links to the section that explains it:

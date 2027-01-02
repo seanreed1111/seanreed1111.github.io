@@ -23,7 +23,29 @@ Source for Sean Reed's blog and portfolio, built with [Astro](https://astro.buil
 
 The file name becomes the URL: `/blog/my-post/`.
 
+`isPinned: true` keeps a post in the "Start here" box on the home and Blog pages, however many posts come later.
+
 Every post needs one `topic`, which is its heading on the Blog page. `tags` are optional, and each one links to a page of its posts. Both have to be in the lists in `src/taxonomy.ts`, or the build fails; to add one, add its name and a one-line description there.
+
+## Keep the Agent SDK index current
+
+[`src/content/blog/claude-agent-sdk-index.md`](src/content/blog/claude-agent-sdk-index.md) lists every post and project that uses the Claude Agent SDK. Update it in the same PR as the change that makes it out of date:
+
+- a new post or project that uses the SDK (`claude-agent-sdk` in its `pyproject.toml`),
+- a new SDK feature in a project that's listed already,
+- a project that is finished, or that has run with a real model for the first time.
+
+**Why always comes first.** Every entry and every topic says what goes wrong without it, and only then what was built.
+
+To add a post or project:
+
+1. Add a `### ` section to "The posts, in order" or "The projects", with a **Why:** and a **What:** paragraph. Mark unfinished work **(in progress)**.
+2. Under "The index by topic", add a row, or a link to an existing row, for each SDK feature that it uses. If no topic fits, add one with its **Why:** first.
+3. Add a row to "Versions". Link code at a full commit hash, not at `main`.
+4. Add a line to "Start with your problem" if it answers a question that no line covers, and a box to the diagram if it builds on an earlier post.
+5. If it was under "Coming next", take it out there.
+6. Update "Contents" if a heading changed. Check that "Where it stands", at the top, is still true, and so is the last bullet of "Good to know", at the end. That bullet says that nothing has run with a real model yet. Keep the statement there, not at the top.
+7. In the new post, add the line that links to the index, as in the older ones, below "The rest of this post is for developers."
 
 ## Add a project
 

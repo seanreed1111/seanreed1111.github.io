@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import StartHere from '../components/StartHere.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { getPosts, getProjects } from '../lib';
 
 const featured = (await getProjects()).filter((p) => p.data.featured).slice(0, 3);
-const posts = (await getPosts()).slice(0, 5);
+// A pinned post is already in the Start here box, so it doesn't take one of the five places.
+const posts = (await getPosts()).filter((p) => !p.data.isPinned).slice(0, 5);
 ---
 <Base>
   <h1>Hi, I'm Sean Reed</h1>
@@ -13,6 +15,8 @@ const posts = (await getPosts()).slice(0, 5);
     I build backend systems and think a lot about software architecture and developer tooling.
     This is where I write about it and show what I've built.
   </p>
+
+  <StartHere />
 
   <h2>Featured projects</h2>
   {featured.map((project) => <ProjectCard project={project} />)}
