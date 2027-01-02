@@ -57,7 +57,7 @@ The pipeline can also download the real filings it was designed around, a 2021 l
 
 ## Try it locally
 
-You need Docker with Compose v2, and uv 0.14.0 or newer. On Windows, run this in a WSL terminal, with the clone in your Linux home folder. It needs no API key.
+You need Docker with Compose v2. On Windows, run this in a WSL terminal, with the clone in your Linux home folder. It needs no API key.
 
 ```bash
 git clone https://github.com/seanreed1111/idempotent-ingestion-pipeline
