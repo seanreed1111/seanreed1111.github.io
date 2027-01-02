@@ -4,7 +4,7 @@ description: Post 2 of the Claude Agent SDK series. The dependency agent from po
 pubDate: 2026-12-26
 isDateHidden: true
 topic: building-agents
-tags: [agents, testing, tutorial]
+tags: [claude-agent-sdk, reliability]
 ---
 
 **In short:** this post teaches an AI agent to fix a problem instead of only reporting it, and shows how to let it do that safely. The agent, `dep-doctor`, upgrades the outdated software libraries a Python project depends on. It then has to prove the project still works. If it can't, everything goes back to exactly how it was.

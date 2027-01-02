@@ -4,7 +4,7 @@ description: Post 7 of the Claude Agent SDK series. An agent run that failed wit
 pubDate: 2026-12-27
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, reliability]
 ---
 
 **In short:** this post makes an AI agent leave a record of everything it does, so that people can find out what went wrong. The example agent updates the outdated building blocks of a small program. If a run fails, the record says what happened, shows how, and can play the whole run again.

@@ -4,7 +4,7 @@ description: Post 3 of the Claude Agent SDK series. A short agent script reports
 pubDate: 2026-12-26
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, tutorial]
+tags: [claude-agent-sdk, testing-and-code-quality]
 ---
 
 **In short:** this post teaches you to review code that runs an AI agent, even code you've never seen before. It takes a short script that looks fine, shows what it really does, and repairs it one decision at a time.
