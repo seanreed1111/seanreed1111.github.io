@@ -4,7 +4,7 @@ description: Post 6 of the Claude Agent SDK series. What the research on failing
 pubDate: 2026-12-27
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, reliability]
 ---
 
 **In short:** this post looks at why AI agents fail, what researchers have learned from studying them, and which of those failures ordinary code can stop. It then builds an agent that does a real chore, makes it fail in ten typical ways, and stops each one.

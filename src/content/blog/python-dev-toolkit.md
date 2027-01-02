@@ -4,7 +4,7 @@ description: An add-on for an AI coding assistant that makes it check its own wo
 pubDate: 2026-12-14
 updatedDate: 2026-12-17
 topic: claude-code-tooling
-tags: [claude-code, code-quality, testing]
+tags: [claude-code, testing-and-code-quality]
 ---
 
 **In short:** I built an add-on for Claude Code, an AI assistant that writes software. The add-on makes the AI check its own work the way a careful senior engineer would, before it says a job is done.

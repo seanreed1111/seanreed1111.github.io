@@ -6,7 +6,7 @@ pubDate: 2027-01-02
 isDateHidden: true
 isPinned: true
 topic: building-agents
-tags: [agents, mcp, testing]
+tags: [claude-agent-sdk, mcp]
 ---
 
 **Why this page exists:** an AI agent is a program in which an AI model decides what to do next, and uses tools to do it. That makes it useful, and hard to trust. An agent can report success when nothing got done. It can open a file full of passwords, mix up two customers, or go round in circles until the money is gone. Good instructions make that less likely. They can't rule it out. For that you need ordinary code around the AI that checks what it does.

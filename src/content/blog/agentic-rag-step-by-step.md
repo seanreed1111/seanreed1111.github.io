@@ -4,7 +4,7 @@ description: A hands-on build in Python. Start with ordinary document search, wa
 pubDate: 2026-12-30
 isDateHidden: true
 topic: rag-and-document-pipelines
-tags: [rag, agents, tutorial]
+tags: [rag]
 ---
 
 **In short:** companies want AI that answers questions from their own documents. The usual way is to search once and let the AI write an answer from whatever comes back. This post shows where that goes wrong, and builds the alternative step by step: an AI agent that decides for itself what to look up next, until it can back up its answer.

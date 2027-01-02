@@ -4,7 +4,7 @@ description: Keyword search has two settings you can tune. A step-by-step guide 
 pubDate: 2026-12-28
 isDateHidden: true
 topic: rag-and-document-pipelines
-tags: [rag, evals, tutorial]
+tags: [rag, evals]
 ---
 
 When someone searches a company's documents, the order of the results decides whether they find the answer. If the right document is in first place, the job is done. If it is in ninth place, most people never see it. The same goes for an AI assistant that answers from company documents: it can only use what its search hands over.

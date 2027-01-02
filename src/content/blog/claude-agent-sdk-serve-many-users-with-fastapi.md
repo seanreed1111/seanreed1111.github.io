@@ -4,7 +4,7 @@ description: Post 5 of the Claude Agent SDK series. An agent moves from one lapt
 pubDate: 2026-12-27
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, system-architecture]
 ---
 
 **In short:** this post takes an AI agent that works for one person on one laptop and turns it into a small web service that many people can use at the same time. Each of them has their own private conversations with it.

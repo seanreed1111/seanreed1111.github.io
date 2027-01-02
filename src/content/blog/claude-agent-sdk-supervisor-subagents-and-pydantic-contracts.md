@@ -4,7 +4,7 @@ description: Post 4 of the Claude Agent SDK series. A supervisor agent leads thr
 pubDate: 2026-12-26
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, reliability, system-architecture]
 ---
 
 **In short:** this post builds a small team of AI agents. One leads, three do specialist work, and ordinary code checks everything they hand to each other. The team answers a question every software project has: which outdated building blocks can we safely upgrade, and which ones would break our code?

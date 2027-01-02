@@ -12,7 +12,7 @@ Source for Sean Reed's blog and portfolio, built with [Astro](https://astro.buil
    description: One line for the post list, RSS and link previews.
    pubDate: 2026-12-20
    topic: building-agents
-   tags: [agents, testing]
+   tags: [claude-agent-sdk, reliability]
    # draft: true   # shows in `npm run dev`, hidden from the live site
    ---
 
@@ -25,7 +25,22 @@ The file name becomes the URL: `/blog/my-post/`.
 
 `isPinned: true` keeps a post in the "Start here" box on the home and Blog pages, however many posts come later.
 
-Every post needs one `topic`, which is its heading on the Blog page. `tags` are optional, and each one links to a page of its posts. Both have to be in the lists in `src/taxonomy.ts`, or the build fails; to add one, add its name and a one-line description there.
+Every post needs one `topic`, which is its heading on the Blog page. Each of its `tags` links to a page of its posts. Both have to be in the lists in `src/taxonomy.ts`, or the build fails.
+
+Tag every new post from this fixed set of eight. Pick the ones that name its main subject, usually one to three, and not everything it touches:
+
+| Tag | Use it when the post is about |
+|---|---|
+| `claude-agent-sdk` | building with the Claude Agent SDK |
+| `claude-code` | using or extending Claude Code: plugins, skills, hooks |
+| `evals` | scoring an AI system on fixed test cases |
+| `mcp` | building or using MCP servers |
+| `rag` | preparing, searching or answering from documents |
+| `reliability` | failures, crashes, limits, and undoing work |
+| `system-architecture` | how the parts of a system fit together, and the tradeoffs |
+| `testing-and-code-quality` | testing or reviewing code, when that's the main subject |
+
+If none fits, leave `tags` empty. Don't add, rename or remove a tag to suit a post: changing the set is Sean's decision.
 
 ## Keep the Agent SDK index current
 
