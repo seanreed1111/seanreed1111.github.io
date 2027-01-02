@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import PostSearch from '../../components/PostSearch.astro';
+import StartHere from '../../components/StartHere.astro';
 import TagLinks from '../../components/TagLinks.astro';
 import { getPosts, getPostsByTag } from '../../lib';
 import { TOPICS, TOPIC_IDS } from '../../taxonomy';
@@ -16,6 +17,7 @@ const tags = (await getPostsByTag()).map(({ tag }) => tag);
 ---
 <Base title="Blog" description="Posts by Sean Reed on backend development, architecture and developer tooling.">
   <h1>Blog</h1>
+  <StartHere />
   <PostSearch />
   <nav aria-label="Browse posts">
     <p>Topics: {topics.map(({ topic, label }, i) => <>{i > 0 && ' · '}<a href={`#${topic}`}>{label}</a></>)}</p>

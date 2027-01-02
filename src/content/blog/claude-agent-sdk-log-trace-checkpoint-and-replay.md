@@ -4,7 +4,7 @@ description: Post 7 of the Claude Agent SDK series. An agent run that failed wit
 pubDate: 2026-12-27
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, reliability]
 ---
 
 **In short:** this post makes an AI agent leave a record of everything it does, so that people can find out what went wrong. The example agent updates the outdated building blocks of a small program. If a run fails, the record says what happened, shows how, and can play the whole run again.
@@ -16,6 +16,8 @@ tags: [agents, code-quality, testing, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/7e410ca8dc85f888b5c327fc40e6ab4afd6afa69/posts/07-record-and-replay) under the MIT license, with the exact version of every building block written down. Automated tests record ten typical failures, find each one, play it again and check that the repair stops it. They use a scripted stand-in for the AI model. No recording was made with a real model yet, because that costs money.
 
 The rest of this post is for developers.
+
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
 
 ---
 

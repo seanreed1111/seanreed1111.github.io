@@ -4,7 +4,7 @@ description: Post 3 of the Claude Agent SDK series. A short agent script reports
 pubDate: 2026-12-26
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, tutorial]
+tags: [claude-agent-sdk, testing-and-code-quality]
 ---
 
 **In short:** this post teaches you to review code that runs an AI agent, even code you've never seen before. It takes a short script that looks fine, shows what it really does, and repairs it one decision at a time.
@@ -16,6 +16,8 @@ tags: [agents, code-quality, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/551b376079ebf8f7484baf13680cf3ccde9605eb/posts/03-read-a-run) under the MIT license, with every version pinned. You can run everything in this post for free, without an account or an API key. Its claims are backed by automated tests that run the real Claude Code program with a scripted stand-in for the AI model. What that can't show is how often a real model would make a given move, and the post says so where it matters.
 
 The rest of this post is for developers.
+
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
 
 ---
 

@@ -4,7 +4,7 @@ description: A hands-on build in Python. Start with ordinary document search, wa
 pubDate: 2026-12-30
 isDateHidden: true
 topic: rag-and-document-pipelines
-tags: [rag, agents, tutorial]
+tags: [rag]
 ---
 
 **In short:** companies want AI that answers questions from their own documents. The usual way is to search once and let the AI write an answer from whatever comes back. This post shows where that goes wrong, and builds the alternative step by step: an AI agent that decides for itself what to look up next, until it can back up its answer.
@@ -18,6 +18,8 @@ tags: [rag, agents, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/agentic-rag-step-by-step/tree/61e3a10157b0217940c31f264bf80feb397e879f) under the MIT license. The documents are invented. Every step runs for free with a stand-in, a small program that plays the AI's part from a script, and that is all that was run. No paid model was used, so nothing here says how accurate a real one would be.
 
 The rest of this post is for developers.
+
+This post writes its agent's loop by hand. [This index](/blog/claude-agent-sdk-index/) lists what I've built with the Claude Agent SDK instead, and why each part matters.
 
 ## Contents
 

@@ -4,7 +4,7 @@ description: A step-by-step guide to packaging your own tools for Claude Code as
 pubDate: 2026-12-21
 isDateHidden: true
 topic: claude-code-tooling
-tags: [claude-code, mcp, tutorial]
+tags: [claude-code, mcp]
 ---
 
 **In short:** this is a hands-on guide to building a plugin for Claude Code, Anthropic's AI coding assistant, publishing it from GitHub and installing it. A plugin is an add-on that bundles instructions, checks and tools into one package that anyone can install with two commands. The worked example is my own pair of plugins: python-dev-toolkit, which holds Claude's Python work to one consistent set of standards, and code-health, which grades code and warns when a change makes it harder to maintain.

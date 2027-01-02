@@ -4,7 +4,7 @@ description: Post 5 of the Claude Agent SDK series. An agent moves from one lapt
 pubDate: 2026-12-27
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, system-architecture]
 ---
 
 **In short:** this post takes an AI agent that works for one person on one laptop and turns it into a small web service that many people can use at the same time. Each of them has their own private conversations with it.
@@ -16,6 +16,8 @@ tags: [agents, code-quality, testing, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/609099b24c09d6aa9f0d415e1a22d4f5c8155af9/posts/05-serve-many-users) under the MIT license, with every version pinned. Automated tests start the real service with several users and a scripted stand-in for the AI model, and try to break each promise. The login is a simple stand-in, so it isn't ready for real customers as it is. No paid run was made for this post.
 
 The rest of this post is for developers.
+
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
 
 ---
 

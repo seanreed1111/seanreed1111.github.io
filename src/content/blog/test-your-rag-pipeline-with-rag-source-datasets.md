@@ -4,7 +4,7 @@ description: A public collection of 15 datasets and 1,308 test questions for AI 
 pubDate: 2026-12-24
 isDateHidden: true
 topic: rag-and-document-pipelines
-tags: [rag, evals, tutorial]
+tags: [rag, evals]
 ---
 
 Companies are building AI assistants that answer questions from their own documents: policies, contracts, spreadsheets, product manuals. The usual design is called retrieval-augmented generation, or RAG. The system searches the documents first, then has an AI model write an answer from what the search found.

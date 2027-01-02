@@ -4,7 +4,7 @@ description: Post 6 of the Claude Agent SDK series. What the research on failing
 pubDate: 2026-12-27
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, reliability]
 ---
 
 **In short:** this post looks at why AI agents fail, what researchers have learned from studying them, and which of those failures ordinary code can stop. It then builds an agent that does a real chore, makes it fail in ten typical ways, and stops each one.
@@ -16,6 +16,8 @@ tags: [agents, code-quality, testing, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/6fe350ade98847be97e271166896e2b894c143a2/posts/06-failure-modes) under the MIT license, with every version pinned. Automated tests play each failure twice, without its safeguard and with it. They use a scripted stand-in for the AI model, so they show that the safeguards work, and not how often a real model fails. No paid run was made for this post.
 
 The rest of this post is for developers.
+
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
 
 ---
 

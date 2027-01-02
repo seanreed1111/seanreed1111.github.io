@@ -4,7 +4,7 @@ description: One running example, a dependency audit agent, grown in five steps 
 pubDate: 2026-12-21
 isDateHidden: true
 topic: building-agents
-tags: [agents, mcp, tutorial]
+tags: [claude-agent-sdk, mcp]
 ---
 
 **In short:** this is a hands-on guide to building an AI agent with Anthropic's Claude Agent SDK for Python. The agent, `dep-doctor`, reads a Python project and reports which of its software dependencies are out of date and which have known security problems. It returns that report as checked, structured data a program can act on, not just as text.
@@ -16,6 +16,8 @@ tags: [agents, mcp, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough) under the MIT license, which lets anyone reuse it. Each step has its own branch, every branch passes automated checks on Python 3.12, 3.13 and 3.14 (the finished version has 163 tests that need no API key), and everything is pinned to exact versions so it runs the same whenever you read this.
 
 The rest of this post is for developers.
+
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
 
 This is post 1 of a series. [Post 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/) lets the same agent fix the pins, and undoes the change when the tests fail.
 

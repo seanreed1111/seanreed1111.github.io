@@ -4,7 +4,7 @@ description: Post 4 of the Claude Agent SDK series. A supervisor agent leads thr
 pubDate: 2026-12-26
 isDateHidden: true
 topic: building-agents
-tags: [agents, code-quality, testing, tutorial]
+tags: [claude-agent-sdk, reliability, system-architecture]
 ---
 
 **In short:** this post builds a small team of AI agents. One leads, three do specialist work, and ordinary code checks everything they hand to each other. The team answers a question every software project has: which outdated building blocks can we safely upgrade, and which ones would break our code?
@@ -16,6 +16,8 @@ tags: [agents, code-quality, testing, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/ee20db4278895eba3e364d1a7c76675e48e1b96a/posts/04-review-team) under the MIT license, with every version pinned. Automated tests run the real Claude Code program with a scripted stand-in for the AI model. They show that the checks hold. They can't show how well a real model leads the team, and no paid run was made for this post.
 
 The rest of this post is for developers.
+
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
 
 ---
 

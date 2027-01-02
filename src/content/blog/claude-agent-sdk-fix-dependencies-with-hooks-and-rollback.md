@@ -4,7 +4,7 @@ description: Post 2 of the Claude Agent SDK series. The dependency agent from po
 pubDate: 2026-12-26
 isDateHidden: true
 topic: building-agents
-tags: [agents, testing, tutorial]
+tags: [claude-agent-sdk, reliability]
 ---
 
 **In short:** this post teaches an AI agent to fix a problem instead of only reporting it, and shows how to let it do that safely. The agent, `dep-doctor`, upgrades the outdated software libraries a Python project depends on. It then has to prove the project still works. If it can't, everything goes back to exactly how it was.
@@ -16,6 +16,8 @@ tags: [agents, testing, tutorial]
 **Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/82356676fefeeb431722b5ca6ed03e310ced9bcd/posts/02-fix-pins) under the MIT license, with every version pinned. 304 automated tests run without an API key. The most important ones drive the real Claude Code program, with a scripted stand-in for the AI model. The one thing not yet tested is the agent with the real model making the decisions. The post says so wherever it matters.
 
 The rest of this post is for developers.
+
+Looking for one topic? [This index](/blog/claude-agent-sdk-index/) lists all my Claude Agent SDK work, and why each part matters.
 
 ---
 

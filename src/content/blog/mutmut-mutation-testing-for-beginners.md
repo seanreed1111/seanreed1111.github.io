@@ -4,7 +4,7 @@ description: Passing tests and 100% coverage can still miss real mistakes. A ste
 pubDate: 2026-12-31
 isDateHidden: true
 topic: claude-code-tooling
-tags: [testing, code-quality, agents, tutorial]
+tags: [testing-and-code-quality]
 ---
 
 **In short:** software teams rely on automated tests to tell them when something breaks. This post is about checking the tests themselves. A free tool called mutmut makes small mistakes in a program on purpose, one at a time, and reports every mistake that the tests didn't notice.

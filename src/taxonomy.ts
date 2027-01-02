@@ -27,20 +27,17 @@ export const TOPICS = {
   },
 } as const satisfies Record<string, Entry>;
 
-// Zero or more per post. Add one when at least two posts share it; single words that appear in
-// only one post are what search is for.
+// The fixed set that every post is tagged from. Give a post the ones that name its main subject, not
+// everything it touches: a tag on half the posts narrows nothing down. Don't add, rename or remove
+// one to suit a new post. Changing the set is Sean's decision.
 export const TAGS = {
-  agents: {
-    label: 'Agents',
-    description: 'AI programs that use tools to get a task done, not just answer a question.',
+  'claude-agent-sdk': {
+    label: 'Claude Agent SDK',
+    description: 'Building AI programs that carry out a task, with Anthropic’s toolkit for Python.',
   },
   'claude-code': {
     label: 'Claude Code',
     description: 'Working with, and extending, Anthropic’s AI coding assistant.',
-  },
-  'code-quality': {
-    label: 'Code quality',
-    description: 'Finding code that is wrong or hard to maintain before it causes trouble.',
   },
   evals: {
     label: 'Evals',
@@ -54,13 +51,17 @@ export const TAGS = {
     label: 'RAG',
     description: 'Retrieval-augmented generation: AI answers based on your own documents.',
   },
-  testing: {
-    label: 'Testing',
-    description: 'Automated tests that prove software does what it claims.',
+  reliability: {
+    label: 'Reliability',
+    description: 'Software that copes with failures: limits, crash recovery and undoing work that went wrong.',
   },
-  tutorial: {
-    label: 'Tutorial',
-    description: 'Step-by-step guides you can follow and run yourself.',
+  'system-architecture': {
+    label: 'System architecture',
+    description: 'How the parts of a system fit together, and what each design choice costs.',
+  },
+  'testing-and-code-quality': {
+    label: 'Testing and code quality',
+    description: 'Checking that code does what it claims, and keeping it easy to change.',
   },
 } as const satisfies Record<string, Entry>;
 
