@@ -500,7 +500,7 @@ uv run lesson further plugin
 
 ```text
 What the plugin brings, besides a text for the model
-  hooks/hooks.json: not a skill, and Claude Code may run it
+  hooks/hooks.json: not a skill, and Claude Code may use or run it
   skills/parcel-status/SKILL.md: allowed-tools: Read
 
          a command ran on your machine   customer list read   wrong tickets
