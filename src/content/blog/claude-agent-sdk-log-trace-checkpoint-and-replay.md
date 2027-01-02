@@ -741,7 +741,7 @@ This section lists the limits.
 - **Rules can be wrong.** Somebody who reruns a flaky test on purpose gets a `REPEATED_CALL`.
 - **It doesn't say why.** The thinking text is on record, and it's what the model wrote. Whether that's the real reason, nobody can tell from it. Naming the step that caused a failure is hard for models too: in [one benchmark](https://arxiv.org/pdf/2505.00212v3) the best method found it in 14.2% of cases.
 - **It doesn't go back in place.** All three parts of the state are stored, but there's no command that puts them back into a running project.
-- **Very long runs weren't tested.** When a conversation gets too long, the CLI shortens it. Finding the right position then relies on a fallback that no test covers.
+- **Very long runs weren't tested.** When a conversation gets too long, the CLI shortens it. Finding the right position then relies on a fallback that no test covers. [Post 8](/blog/claude-agent-sdk-long-runs-that-forget/) shows what else an agent can lose at that moment.
 - **It needs a Unix system.** The lock uses `fcntl`, so it runs on Linux, macOS and WSL, and not on Windows itself.
 
 ## Testing it without an API key

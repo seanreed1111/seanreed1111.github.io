@@ -65,6 +65,7 @@ mark { background: none; color: inherit; font-weight: 700; }
 pre { padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
 code { font-size: 0.9em; }
 img { max-width: 100%; height: auto; }
+video { display: block; width: 100%; height: auto; margin: 1.5rem 0; border: 1px solid var(--border); border-radius: 8px; }
 @media (prefers-color-scheme: dark) {
   .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
 }

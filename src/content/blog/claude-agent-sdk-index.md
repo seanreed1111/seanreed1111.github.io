@@ -33,6 +33,7 @@ The rest of this post is for developers.
   - [Post 5: one agent, many users](#post-5-one-agent-many-users)
   - [Post 6: why agents fail, and what code can stop](#post-6-why-agents-fail-and-what-code-can-stop)
   - [Post 7: find out what went wrong, and see it again](#post-7-find-out-what-went-wrong-and-see-it-again)
+  - [Post 8: long runs that forget their rules](#post-8-long-runs-that-forget-their-rules)
 - [The projects](#the-projects)
   - [Credit agreement agent (in progress)](#credit-agreement-agent-in-progress)
   - [Loan amendment agent (in progress)](#loan-amendment-agent-in-progress)
@@ -78,6 +79,8 @@ Most people arrive with something that went wrong, and not with the name of an S
 | One user sees another user's conversation | Post 5, [step 2](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#step-2-remembering), [step 3](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#step-3-whose-conversation-is-it) and [the trap in step 5](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#the-store-isnt-the-last-word) |
 | I need a spending limit for each user | [Post 5, step 7](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#step-7-limits-per-user) |
 | My runs go wrong in ways that I can't make happen again | Post 7, [step 4](/blog/claude-agent-sdk-log-trace-checkpoint-and-replay/#step-4-recordings-the-models-answers) and [step 5](/blog/claude-agent-sdk-log-trace-checkpoint-and-replay/#step-5-replay-the-same-run-again) |
+| In a long run, my agent forgot a rule that I gave it | [Post 8](/blog/claude-agent-sdk-long-runs-that-forget/), which opens with a one-minute video |
+| My process restarted, and the agent lost what the user had said | [Post 8, step 7](/blog/claude-agent-sdk-long-runs-that-forget/#step-7-survive-a-restart) |
 | I want to test my agent without paying for a model | [Post 2, testing](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#testing-hooks-and-rewinds-without-an-api-key) |
 
 ## How the pieces build on each other
@@ -87,7 +90,7 @@ You don't have to read everything in order, and it helps to know what leans on w
 ```mermaid
 flowchart TB
   accTitle: How the posts and projects build on each other
-  accDescr: Post 1 leads to posts 2, 3, 4 and 5. Posts 2 and 4 lead to post 6, post 4 also leads to post 5, and posts 2 and 6 lead to post 7. The loan agent reuses code from posts 5 and 7. The credit agreement agent stands on its own.
+  accDescr: Post 1 leads to posts 2, 3, 4 and 5. Posts 2 and 4 lead to post 6, post 4 also leads to post 5, and posts 2 and 6 lead to post 7. Posts 5 and 6 lead to post 8. The loan agent reuses code from posts 5 and 7. The credit agreement agent stands on its own.
   P1["Post 1: a first agent that only reads"]
   P2["Post 2: edits, checked and undone"]
   P3["Post 3: review any agent script"]
@@ -95,6 +98,7 @@ flowchart TB
   P5["Post 5: many users"]
   P6["Post 6: why agents fail, and what stops it"]
   P7["Post 7: record and replay a run"]
+  P8["Post 8: long runs that forget"]
   L["Loan agent (in progress)"]
   C["Credit agreement agent (in progress)"]
   P1 --> P2
@@ -106,6 +110,8 @@ flowchart TB
   P4 --> P6
   P2 --> P7
   P6 --> P7
+  P5 --> P8
+  P6 --> P8
   P5 --> L
   P7 --> L
 ```
@@ -114,7 +120,7 @@ If you're new to the SDK, read post 1 and then post 3. Post 1 shows an agent bui
 
 ## The posts, in order
 
-One example runs through the series, because a new idea is easier to see in a program you already know. It's `dep-doctor`, an agent that looks after the outdated libraries of a Python project. Each post starts from a problem the last ones left open. The code is in [claude-agent-sdk-walkthrough](https://github.com/seanreed1111/claude-agent-sdk-walkthrough), one folder per post.
+One example runs through the first seven posts, because a new idea is easier to see in a program you already know. It's `dep-doctor`, an agent that looks after the outdated libraries of a Python project. Post 8 starts a new one, because `dep-doctor`'s jobs are too short to show its problem. Each post starts from a problem the last ones left open. The code is in [claude-agent-sdk-walkthrough](https://github.com/seanreed1111/claude-agent-sdk-walkthrough), one folder per post.
 
 ### Post 1: a first agent that only reads
 
@@ -172,6 +178,14 @@ One example runs through the series, because a new idea is easier to see in a pr
 
 **What:** [Log, trace, checkpoint and replay a Claude agent run in Python](/blog/claude-agent-sdk-log-trace-checkpoint-and-replay/) records a run, plays it again without calling a model, and keeps the recording as a test.
 
+### Post 8: long runs that forget their rules
+
+*SDK: `claude-agent-sdk` 0.2.205*
+
+**Why:** in a long job, the conversation is replaced by a summary of itself. If the summary leaves out your most important rule, the agent breaks it and reports success. A short demo never shows this.
+
+**What:** [Long runs that forget: keep a Claude agent's rules where no summary can lose them](/blog/claude-agent-sdk-long-runs-that-forget/) lets an agent delete folders under legal hold, and then finds a safe place for each thing that it has to know: the rules, what the person said, and what is done. It also survives a restart, and more notes than a hook can put back. It opens with a short video, and steps 1 to 6 are a [lesson that you can work through](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/docs/lesson-long-runs-that-forget.md), with a free check after each step.
+
 ## The projects
 
 A teaching example stays small on purpose. These projects take the same ideas to harder jobs, where the documents are long, a crash in the middle mustn't lose the work, or a person has to answer for the result.
@@ -204,7 +218,7 @@ A teaching example stays small on purpose. These projects take the same ideas to
 
 This part is for looking things up. Each topic says why you'd care, and then which piece of the SDK does what and where I use it. "Credit agent" and "loan agent" link to the code of the two projects above.
 
-A row describes the SDK version of what it links to. For a post that's 0.2.200. Links to the projects show theirs, because they use later ones.
+A row describes the SDK version of what it links to. For posts 1 to 7 that's 0.2.200. Links to post 8 and to the projects show theirs, because they use later ones.
 
 ### Did the run work?
 
@@ -216,7 +230,7 @@ A row describes the SDK version of what it links to. For a post that's 0.2.200. 
 | `ClaudeSDKClient` | A conversation, or a program that has to step in during the run | [Post 1, part 1](/blog/claude-agent-sdk-walkthrough/#part-1-a-first-agent-with-query-and-claudesdkclient), [post 2, step 4](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#step-4-the-program-decides-and-can-undo-everything) |
 | Message stream | Seeing each step as it happens | [Post 1, part 1](/blog/claude-agent-sdk-walkthrough/#part-1-a-first-agent-with-query-and-claudesdkclient) |
 | `is_error`, `permission_denials` | Telling a finished run from a finished job | [Post 3, choice 1](/blog/claude-agent-sdk-read-any-script/#choice-1-did-it-work) |
-| `ResultError` | The exception that `query()` raises after a failed run. `ClaudeSDKClient` doesn't raise it | [Post 1, part 1](/blog/claude-agent-sdk-walkthrough/#part-1-a-first-agent-with-query-and-claudesdkclient), [post 2, step 4](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#step-4-the-program-decides-and-can-undo-everything) |
+| `ResultError` | The exception that `query()` raises after a failed run. `ClaudeSDKClient` doesn't raise it, except when `resume` finds no session ([post 8, step 7](/blog/claude-agent-sdk-long-runs-that-forget/#if-the-session-isnt-there), 0.2.205) | [Post 1, part 1](/blog/claude-agent-sdk-walkthrough/#part-1-a-first-agent-with-query-and-claudesdkclient), [post 2, step 4](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#step-4-the-program-decides-and-can-undo-everything) |
 | A closed list of endings | Telling the caller why there's no answer | [Post 5, choice 1](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#choice-1-what-does-a-failed-run-look-like-from-outside), [credit agent](https://github.com/seanreed1111/agentic-credit-rag/blob/a4a55cdfd37f6e7936367f56fcdc15c5db39122d/src/agentic_credit_rag/agent.py) (0.2.204) |
 
 ### Which tools exist?
@@ -265,7 +279,7 @@ A row describes the SDK version of what it links to. For a post that's 0.2.200. 
 
 | Piece | What it's for | Where |
 |---|---|---|
-| `PreToolUse` | Refusing a call before it happens | [Post 1, part 2](/blog/claude-agent-sdk-walkthrough/#part-2-built-in-tools-behind-a-permission-gate), [post 3, choice 6](/blog/claude-agent-sdk-read-any-script/#choice-6-does-the-guard-run) |
+| `PreToolUse` | Refusing a call before it happens | [Post 1, part 2](/blog/claude-agent-sdk-walkthrough/#part-2-built-in-tools-behind-a-permission-gate), [post 3, choice 6](/blog/claude-agent-sdk-read-any-script/#choice-6-does-the-guard-run), [post 8, step 6](/blog/claude-agent-sdk-long-runs-that-forget/#step-6-refuse-in-code) (0.2.205) |
 | `updatedInput` | Letting a call through with a different input | [Post 4, what goes in](/blog/claude-agent-sdk-supervisor-subagents-and-pydantic-contracts/#what-goes-in) |
 | `PostToolUse` | Telling the model something after a call. It can't undo the call | [Post 2, step 2](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#step-2-quick-feedback-after-each-edit) |
 | `updatedToolOutput` | Replacing what the model reads after a call, such as a subagent's closing words with its checked report | [Post 4, what comes out](/blog/claude-agent-sdk-supervisor-subagents-and-pydantic-contracts/#what-comes-out) |
@@ -320,6 +334,7 @@ A row describes the SDK version of what it links to. For a post that's 0.2.200. 
 | Piece | What it's for | Where |
 |---|---|---|
 | `session_id`, `resume` | Going on with one particular conversation | [Post 5, step 2](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#step-2-remembering) |
+| A record next to `resume` | Keeping what the person said and ticked. `resume` brings back the conversation, and not your program's variables | [Post 8, step 7](/blog/claude-agent-sdk-long-runs-that-forget/#step-7-survive-a-restart) (0.2.205) |
 | `SessionStore` | Keeping conversations in your own database | [Post 5, step 5](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#step-5-surviving-a-restart), [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/session_store.py) (0.2.205) |
 | `CLAUDE_CONFIG_DIR` | An empty folder for each run, so that the disk holds no old conversation | [Post 5, the store isn't the last word](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#the-store-isnt-the-last-word) |
 | `MirrorErrorMessage` | Noticing that an answer arrived and the conversation wasn't saved | [Post 5, when saving fails](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#when-saving-fails), [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/runner.py) (0.2.205) |
@@ -356,13 +371,17 @@ A row describes the SDK version of what it links to. For a post that's 0.2.200. 
 
 **Why:** a model can only take in so much text. When a conversation gets too long, Claude Code replaces the older part with a summary that the model writes. What a person decided an hour ago can get lost there, or come out wrong.
 
-So far only the loan agent deals with this, and only with a scripted model. Two details go beyond what the SDK documents: that a message from `PreCompact` steers the summary, and `SessionStart` itself, which isn't on the Python SDK's list of hook events. A [test](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/tests/integration/test_sdk_facts.py) (0.2.205) checks that they work in the pinned version.
+Two details go beyond what the SDK documents: that a message from `PreCompact` steers the summary, and `SessionStart` itself, which isn't on the Python SDK's list of hook events. Tests in [post 8](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/tests/test_sdk_facts.py) and the [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/tests/integration/test_sdk_facts.py) (both 0.2.205) check that they work in the pinned version.
 
 | Piece | What it's for | Where |
 |---|---|---|
-| `CLAUDE_CODE_AUTO_COMPACT_WINDOW` | Setting how long a conversation may get | [Loan agent, options](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/options.py) (0.2.205) |
-| `PreCompact` hook | Asking for certain things to be kept in the summary | [Loan agent, compaction](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/compaction.py) (0.2.205) |
-| `SessionStart` hook, for `compact` | Putting the facts back from the database right after it | [Loan agent, compaction](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/compaction.py) (0.2.205) |
+| `compact_boundary` message | Noticing that the conversation was summed up | [Post 8, step 1](/blog/claude-agent-sdk-long-runs-that-forget/#step-1-notice-the-summary) (0.2.205) |
+| `CLAUDE_CODE_AUTO_COMPACT_WINDOW` | Setting how long a conversation may get, or making it short for a test | [Post 8, the run that went wrong](/blog/claude-agent-sdk-long-runs-that-forget/#the-run-that-went-wrong), [loan agent, options](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/options.py) (both 0.2.205) |
+| `system_prompt` | Rules that are in every request, before and after a summary | [Post 8, step 2](/blog/claude-agent-sdk-long-runs-that-forget/#step-2-house-rules-go-in-the-system-prompt) (0.2.205) |
+| `SessionStart` hook, for `compact` | Putting back what was said and what is done, right after it | [Post 8, steps 3](/blog/claude-agent-sdk-long-runs-that-forget/#step-3-put-back-what-the-person-said) and [4](/blog/claude-agent-sdk-long-runs-that-forget/#step-4-put-back-what-is-done), [loan agent, compaction](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/compaction.py) (both 0.2.205) |
+| `PreCompact` hook | Asking for certain things to be kept in the summary | [Post 8, step 5](/blog/claude-agent-sdk-long-runs-that-forget/#step-5-ask-the-summary-for-the-rest), [loan agent, compaction](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/agent/compaction.py) (both 0.2.205) |
+| The limit of 10,000 characters per hook | Knowing how much can be put back, and what to do with more | [Post 8, step 8](/blog/claude-agent-sdk-long-runs-that-forget/#step-8-when-there-is-too-much-to-put-back) (0.2.205) |
+| A tool that lists what is left | Progress that no summary can lose, on a job of any length | [Post 8, step 8](/blog/claude-agent-sdk-long-runs-that-forget/#progress-doesnt-have-to-be-put-back) (0.2.205) |
 | A tool for notes | Letting the agent write down what it has read | [Loan agent, job tools](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/src/loan_desk/mcp_servers/job.py) (0.2.205) |
 
 ### People who decide
@@ -400,17 +419,17 @@ So far only the loan agent deals with this, and only with a scripted model. Two 
 | A fake runner | Testing your own code, without the SDK's loop | [Post 1, testing](/blog/claude-agent-sdk-walkthrough/#testing-an-agent-without-an-api-key) |
 | The real Claude Code with a scripted API | Testing hooks, permissions and limits for real | [Post 2, testing](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#testing-hooks-and-rewinds-without-an-api-key), [post 4, testing](/blog/claude-agent-sdk-supervisor-subagents-and-pydantic-contracts/#testing-a-team-without-an-api-key), [credit agent](https://github.com/seanreed1111/agentic-credit-rag/blob/a4a55cdfd37f6e7936367f56fcdc15c5db39122d/tests/integration/test_bundled_cli.py) (0.2.204) |
 | `run_session_store_conformance` | The SDK's own checks for your `SessionStore` | [Post 5, step 5](/blog/claude-agent-sdk-serve-many-users-with-fastapi/#step-5-surviving-a-restart) |
-| Tests of the SDK's own behavior | Noticing what changed when you update it | [Loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/tests/integration/test_sdk_facts.py) (0.2.205) |
+| A scripted API that counts tokens | Testing what happens when a conversation is full | [Post 8, testing](/blog/claude-agent-sdk-long-runs-that-forget/#testing-it-without-an-api-key) (0.2.205) |
+| Tests of the SDK's own behavior | Noticing what changed when you update it | [Post 8, testing](/blog/claude-agent-sdk-long-runs-that-forget/#testing-it-without-an-api-key) (0.2.205), [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/tests/integration/test_sdk_facts.py) (0.2.205) |
 
 ## Coming next
 
-The index shows gaps as well as work. These five are the ones I want to fill next, in this order. **None of them is written yet.**
+The index shows gaps as well as work. These four are the ones I want to fill next, in this order. **None of them is written yet.**
 
-1. **Long runs that forget.** *Why:* a long job loses what was decided at the start, and nobody is told. *What:* a run that goes wrong after its conversation is shortened, repaired step by step. The loan agent has one answer to this, and no post explains it yet.
-2. **Skills that really load.** *Why:* a skill, a folder of instructions that an agent opens when it needs them, does nothing if it never opens. *What:* an agent that uses skills, and a test that shows that it did.
-3. **Tools the model uses well.** *Why:* an agent with many tools can pick the wrong one, or get stuck on an error it can't read. *What:* a badly designed set of tools, made better one change at a time.
-4. **Approvals that can wait for days.** *Why:* the person who has to say yes may be away until Monday, and no program should have to keep running until then. *What:* an agent that stops, waits and goes on after the answer. The loan agent already works this way, with its own database and job queue, but no post shows how to build it.
-5. **A real sandbox.** *Why:* a list of forbidden commands is never complete. *What:* an agent that can run commands where they can't do harm.
+1. **Skills that really load.** *Why:* a skill, a folder of instructions that an agent opens when it needs them, does nothing if it never opens. *What:* an agent that uses skills, and a test that shows that it did.
+2. **Tools the model uses well.** *Why:* an agent with many tools can pick the wrong one, or get stuck on an error it can't read. *What:* a badly designed set of tools, made better one change at a time.
+3. **Approvals that can wait for days.** *Why:* the person who has to say yes may be away until Monday, and no program should have to keep running until then. *What:* an agent that stops, waits and goes on after the answer. The loan agent already works this way, with its own database and job queue, but no post shows how to build it.
+4. **A real sandbox.** *Why:* a list of forbidden commands is never complete. *What:* an agent that can run commands where they can't do harm.
 
 ## Dos and don'ts
 
@@ -423,6 +442,8 @@ These come back in nearly every entry. Each links to the place where you can see
 ✅ **Do** put a rule that must hold into a `PreToolUse` hook with `on_failure="block"`, and test it with the real Claude Code program ([post 3](/blog/claude-agent-sdk-read-any-script/#choice-6-does-the-guard-run)).
 
 ✅ **Do** set `max_turns` and `max_budget_usd` on every agent, and name the model in full ([post 3](/blog/claude-agent-sdk-read-any-script/#choice-7-what-stops-it-and-which-model-is-it)).
+
+✅ **Do** keep what the person says in your own program, and put it back after every summary and every restart ([post 8](/blog/claude-agent-sdk-long-runs-that-forget/#step-3-put-back-what-the-person-said)).
 
 ❌ **Don't** take `subtype="success"` for a finished job ([post 3](/blog/claude-agent-sdk-read-any-script/#choice-1-did-it-work)).
 
@@ -445,6 +466,7 @@ These come back in nearly every entry. Each links to the place where you can see
 | Post 5 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/609099b24c09d6aa9f0d415e1a22d4f5c8155af9/posts/05-serve-many-users/pyproject.toml) |
 | Post 6 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/6fe350ade98847be97e271166896e2b894c143a2/posts/06-failure-modes/pyproject.toml) |
 | Post 7 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/7e410ca8dc85f888b5c327fc40e6ab4afd6afa69/posts/07-record-and-replay/pyproject.toml) |
+| Post 8 | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/pyproject.toml) |
 | Credit agreement agent, in progress | 0.2.204 | 2.1.357 | [`pyproject.toml`](https://github.com/seanreed1111/agentic-credit-rag/blob/a4a55cdfd37f6e7936367f56fcdc15c5db39122d/pyproject.toml) |
 | Loan amendment agent, in progress | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/pyproject.toml) |
 | Related: agentic RAG by hand | none, `anthropic` 2.25.0 | none | [`pyproject.toml`](https://github.com/seanreed1111/agentic-rag-step-by-step/blob/61e3a10157b0217940c31f264bf80feb397e879f/pyproject.toml) |
