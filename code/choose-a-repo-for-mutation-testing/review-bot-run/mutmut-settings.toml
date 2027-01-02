@@ -1,0 +1,9 @@
+
+[tool.mutmut]
+source_paths = ["src/review_bot"]
+only_mutate = ["src/review_bot/policy.py", "src/review_bot/gate.py", "src/review_bot/proof/cited_code.py"]
+pytest_add_cli_args_test_selection = ["tests/unit/test_policy.py", "tests/unit/test_gate.py", "tests/unit/test_cited_code.py"]
+also_copy = ["evals", "examples", "tests"]
+# These tests start git thousands of times. With the default of 1.0, the stop signal for a mutant
+# that is long finished can hit one of those gits, and its test then fails for no real reason.
+timeout_constant = 20.0
