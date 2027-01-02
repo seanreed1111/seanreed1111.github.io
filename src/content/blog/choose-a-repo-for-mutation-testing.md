@@ -11,9 +11,9 @@ tags: [testing, code-quality, tutorial]
 
 **The problem it solves:** the tool is thorough, and that makes it slow and wordy. Point it at the wrong code, and you wait a long time for a list that nobody acts on. Point it at the right code, and it shows you the few places where a mistake would reach your users in silence.
 
-**What the post shows:** how I went from 17 of my own projects to three files in one of them, an [AI code reviewer](https://github.com/seanreed1111/agentic-code-review-bot) that I'm still building. Its job is to keep serious bugs in view, so a silent mistake in its rules could hide one. The tool tried 603 mistakes there. All but 35 were noticed, and of those 35 only eight were worth a test. Three new tests now cover all eight.
+**What the post shows:** how I went from 17 of my own projects to three files in one of them, an [AI code reviewer](https://github.com/seanreed1111/agentic-code-review-bot) that I'm still building. Its job is to keep serious bugs in view, so a silent mistake in its rules could hide one. The tool tried 603 mistakes there. All but 35 were noticed, and of those 35 only eight were worth a test. Three new tests cover all eight.
 
-**Where it stands:** the [new tests](https://github.com/seanreed1111/agentic-code-review-bot/pull/5), the [script that compares projects](https://github.com/seanreed1111/seanreed1111.github.io/tree/54a6e745e10d07d31685b95dcc139f8b2b2af770/code/choose-a-repo-for-mutation-testing) and the full results are public, under the MIT license. You can repeat every run for free. No AI model is called anywhere.
+**Where it stands:** the [new tests](https://github.com/seanreed1111/agentic-code-review-bot/pull/5), the [script that compares projects](https://github.com/seanreed1111/seanreed1111.github.io/tree/2fcc9438ea660cc3b602b1ca6bda1324e7c633fe/code/choose-a-repo-for-mutation-testing) and the full results are public, under the MIT license. You can repeat every run for free. No AI model is called anywhere.
 
 The rest of this post is for developers. It builds on [my first post about mutmut](/blog/mutmut-mutation-testing-for-beginners/), which explains the tool step by step. You can read this one first, because the next section has the terms you need.
 
@@ -58,7 +58,7 @@ Ask these about one file, not about a whole repository. The right unit is the ha
 |---|---|---|
 | 1 | Would a mistake here cost something? | Finish this sentence: "If `<=` became `<` here, then..." |
 | 2 | Does the code make decisions, in plain functions? | Count them, as in step 1. mutmut leaves functions with a decorator alone |
-| 3 | Do the tests call this code directly? | Open one. Look for an import, not for a subprocess or an HTTP request |
+| 3 | Do the tests call this code directly? | Open one. Look for a normal import, not for a subprocess or an HTTP request |
 | 4 | Do those tests finish in seconds, without a database or a network? | Run only them, and look at the time |
 | 5 | Do they pass every time? | Run them five times |
 | 6 | Does something other than the code say what is right? | A README, a spec, a table of rules |
@@ -66,7 +66,7 @@ Ask these about one file, not about a whole repository. The right unit is the ha
 
 What a "no" means depends on the question:
 
-- **1, 2 or 7:** leave it. The survivors would be harmless, or nobody would act on them.
+- **1, 2 or 7:** leave it, or put it at the end of the list. The survivors would be harmless, or nobody would act on them.
 - **3, 4 or 5:** fix that first. mutmut runs the tests hundreds of times, so it multiplies whatever is wrong with them. Often you can move the rule into a plain function and test that.
 - **6:** write the rules down first. Without them, a new test can only repeat what the code does today.
 
@@ -77,7 +77,7 @@ This section gets the script and the repositories, so that you can follow along.
 ```bash
 git clone https://github.com/seanreed1111/seanreed1111.github.io choose-a-repo
 cd choose-a-repo
-git checkout -q 54a6e745e10d07d31685b95dcc139f8b2b2af770
+git checkout -q 2fcc9438ea660cc3b602b1ca6bda1324e7c633fe
 cd code/choose-a-repo-for-mutation-testing
 uv sync
 ./get-the-repos.sh
@@ -89,7 +89,7 @@ The last line clones 17 of my public repositories into `repos/`, each at the exa
 
 This step finds the files that make the most decisions, because those give mutmut something to work with.
 
-A small script does the counting. It reads the code without running it, and counts comparisons, every `and` and `or`, and conditions that are neither, as in `if is_damaged`:
+A small script does the counting. It reads the code without running it, and counts comparisons, every `and` and `or`, and conditions that are neither, such as `if is_damaged`:
 
 ```console
 $ uv run where-to-look repos/*
@@ -97,30 +97,30 @@ $ uv run where-to-look repos/*
 agentic-code-review-bot
 decisions  decorated  test files  file
        78          0           2  src/review_bot/policy.py
-       57          4           5  src/review_bot/proof/sandbox.py
-       53          0           1  src/review_bot/proof/check_test.py
+       58          4           5  src/review_bot/proof/sandbox.py
+       55          0           1  src/review_bot/proof/check_test.py
 [...]
 claude-plugins-for-python-devs
 decisions  decorated  test files  file
-      317          0           0  hooks/gate.py  (subprocess)
-      161          0           2  plugins/code-health/server/src/codehealth/analysis.py
+      333          0           0  hooks/gate.py  (subprocess)
+      165          0           2  plugins/code-health/server/src/codehealth/analysis.py
 [...]
 ```
 
 - **decisions:** how many there are in functions that mutmut changes.
-- **decorated:** how many more sit in functions with a decorator, such as `@property` or a FastAPI route. mutmut doesn't touch those.
-- **test files:** how many test files import this one.
-- **In brackets:** databases, networks, models or other programs that the file imports.
+- **decorated:** how many more sit in functions with a decorator, such as `@property` or a FastAPI route. mutmut doesn't touch those. The exception is a lone `@staticmethod` or `@classmethod`, which counts as plain.
+- **test files:** how many test files import this one. A 0 means that you have to open the tests: they may load the file in some other way.
+- **In brackets:** what the file itself imports to reach a database, a network, a model or another program.
 
 To scan a project of your own, give its folder instead: `uv run where-to-look ~/code/my-project`.
 
-The 17 repositories have 480 files with at least one decision, and 7,114 decisions in all. Nobody wants to read the survivors of that. The top of each list is a much shorter place to start.
+In the 17 repositories, 470 files hold 7,263 decisions that mutmut can reach. Nobody wants to read the survivors of that. The top of each list is a much shorter place to start.
 
 ```mermaid
 flowchart TD
   accTitle: Step 1, from repositories to candidate files
   accDescr: 17 repositories go into a script that counts decisions. What comes out is the handful of files in each repository with the most decisions.
-  R["17 repositories,<br/>480 files"] --> W["where-to-look<br/>counts decisions"]
+  R["17 repositories,<br/>470 files"] --> W["where-to-look<br/>counts decisions"]
   W --> C["The top files<br/>of each one"]
 ```
 
@@ -130,31 +130,34 @@ This step takes the best-looking files and puts the checklist to them. Most of t
 
 | File | Decisions | What decided it |
 |---|---|---|
-| The hooks of my Claude Code plugin, [`gate.py`](https://github.com/seanreed1111/claude-plugins-for-python-devs/blob/b25cbbbe24b0929b0dcf88fcea485955cc123c85/hooks/gate.py) | 317 | **Question 3.** No test file imports it. Most of its tests start it as a separate program, the way Claude Code does |
-| The code health checks, [`analysis.py`](https://github.com/seanreed1111/claude-plugins-for-python-devs/blob/b25cbbbe24b0929b0dcf88fcea485955cc123c85/plugins/code-health/server/src/codehealth/analysis.py) | 161 | **Question 1.** A good candidate, and my next one. But a wrong score here is a nuisance, not a danger |
-| The loan book of a loan agent, [`service.py`](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/ea0b8ca28df052e58a65c01a9eb89c8ded72db80/src/loan_desk/loanbook/service.py) | 147 | **Question 4.** It has the highest stakes of all, but every test needs a real Postgres in Docker |
+| The hooks of my Claude Code plugin, [`gate.py`](https://github.com/seanreed1111/claude-plugins-for-python-devs/blob/b25cbbbe24b0929b0dcf88fcea485955cc123c85/hooks/gate.py) | 333 | **Question 3.** It has plenty of tests, but none of them imports it. They load the file by its path, or start it as a separate program |
+| The code health checks, [`analysis.py`](https://github.com/seanreed1111/claude-plugins-for-python-devs/blob/b25cbbbe24b0929b0dcf88fcea485955cc123c85/plugins/code-health/server/src/codehealth/analysis.py) | 165 | **Question 1.** It passes the other six, but a wrong score is a nuisance and not a danger. So it comes second |
+| The loan book of a loan agent, [`service.py`](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/ea0b8ca28df052e58a65c01a9eb89c8ded72db80/src/loan_desk/loanbook/service.py) | 148 | **Question 4.** It has the highest stakes of all, but every test needs a real Postgres in Docker |
 | The message checks of a practice project, [`models.py`](https://github.com/seanreed1111/toy-agent-harness/blob/a0feaf1170d370f8c610f7cddda44423672bfa38/src/intermediate_agentic_harness/models.py) | 109 | **Question 7.** The project is finished |
 | The rules of the code reviewer, [`policy.py`](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/src/review_bot/policy.py) | 78 | **Yes to all seven** |
 
-The biggest file was the worst choice. mutmut switches one mutant on inside the Python process that runs the tests, and watches there which test reaches which function. A test that starts a second program is invisible to it. I tried that on a tiny example: the function had a good test, and mutmut still reported "no tests" for it.
+The biggest file was the worst choice. mutmut first runs the tests once and writes down which test reaches which function. Both ways of testing that file get in the way:
+
+- **Loaded by its path:** the tests know the module as `gate`, and mutmut knows it as `hooks.gate`. I tried it, and mutmut stopped with a message that says so.
+- **Started as a separate program:** mutmut doesn't record what happens in there. On a tiny example with a good test, it reported "no tests" for the function and never tried its mutants.
 
 `policy.py` is the file where the code reviewer decides how serious a problem is and where to show it. Here is how it does on the checklist:
 
-1. **Cost:** with one `and` turned into an `or`, a critical bug could end up where nobody looks. Keeping those in view is the main promise of the project.
+1. **Cost:** with one `or` turned into an `and`, a critical bug could end up where nobody looks. Keeping those in view is the main promise of the project.
 2. **Decisions:** 78, all in plain functions.
 3. **Direct tests:** `test_policy.py` imports it and calls its functions.
 4. **Fast:** no database, no network, no container.
 5. **Every time:** yes, as far as five runs can show.
 6. **Rules:** the [README](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/README.md#how-it-works) says what must happen to a critical finding.
-7. **Changes:** the project is in phase 3 of 12.
+7. **Changes:** most of the project is still to be built.
 
-I added two smaller files that it depends on. [`gate.py`](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/src/review_bot/gate.py) checks that the code a finding quotes really exists. [`cited_code.py`](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/src/review_bot/proof/cited_code.py) works out which lines a test has to run before it proves anything about a finding. If either is wrong, the rules decide on bad facts.
+I added two smaller files that it depends on. [`gate.py`](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/src/review_bot/gate.py) checks that the code a finding quotes really exists. [`cited_code.py`](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/src/review_bot/proof/cited_code.py) works out which lines a test has to run before it proves anything about a finding. If either is wrong, the rules decide on bad facts. Both pass the checklist too, with one weak spot: the tests of `gate.py` start git many times. That is quick, and it still came back to bite me, as you'll see in step 6.
 
 ```mermaid
 flowchart TD
   accTitle: Step 2, the checklist added
   accDescr: The candidate files from step 1 go through the seven questions. Files with no stakes are left alone. Files with slow or indirect tests are fixed first. Three files of one repository remain.
-  R["17 repositories,<br/>480 files"] --> W["where-to-look<br/>counts decisions"]
+  R["17 repositories,<br/>470 files"] --> W["where-to-look<br/>counts decisions"]
   W --> C["The top files<br/>of each one"]
   C --> Q{"Seven<br/>questions"}
   Q -->|"no to 1, 2 or 7"| L["Leave it"]
@@ -177,7 +180,7 @@ also_copy = ["evals", "examples", "tests"]
 timeout_constant = 20.0
 ```
 
-`also_copy` is there because mutmut works in a copy of the project, and these tests need files from outside `src`. The last line gets [its own section](#a-catch-that-wasnt-one).
+`also_copy` is there because mutmut works in a copy of the project, and these tests need files from outside `src`. The last line gets [its own section](#a-catch-that-wasnt-one). If your run takes longer than five minutes, raise it.
 
 The code reviewer insists on uv 0.14.0, so `uvx` fetches exactly that version for the install. It doesn't touch the uv that you have:
 
@@ -238,13 +241,13 @@ This step goes through the 27 and decides what each one deserves. They fall into
 | [Makes no difference](#makes-no-difference) | 9 | Leave it, or simplify the code |
 | [Too small to matter](#too-small-to-matter) | 3 | Leave it |
 
-The [full list](https://github.com/seanreed1111/seanreed1111.github.io/blob/54a6e745e10d07d31685b95dcc139f8b2b2af770/code/choose-a-repo-for-mutation-testing/review-bot-run/how-the-27-were-sorted.md) has every mutant by name with the reason for its group. To look at one yourself, run `mutmut show` with its name.
+The [full list](https://github.com/seanreed1111/seanreed1111.github.io/blob/2fcc9438ea660cc3b602b1ca6bda1324e7c633fe/code/choose-a-repo-for-mutation-testing/review-bot-run/how-the-27-were-sorted.md) has every mutant by name with the reason for its group. To look at one yourself, run `mutmut show` with its name.
 
-For each survivor I asked two questions, in this order: **can this change what the program does?** And if so, **would anybody notice?**
+For each survivor I asked two questions, in this order: **can this change what the program does?** And if so, **would anybody care?**
 
 ### A real gap
 
-Eight mutants change something that a reader would notice. They come down to three spots.
+Eight mutants change something that matters to the reader of a review. They come down to three spots.
 
 **The comment lands on the wrong line.** A finding can quote several lines. The bot should put its comment at the quoted line nearest to the one that the finding names:
 
@@ -266,7 +269,7 @@ is_docstring = (
 )
 ```
 
-Turn the last `and` into an `or`, and it crashes on a function that starts with an `if`. The finding then loses its proof. None of the example functions in the tests started that way, although plenty of real ones do. The eighth mutant sits in the same expression and does much less harm. The same test covers it.
+Turn either `and` into an `or`, and it crashes on a function that starts with an `if`. The finding then loses its proof. None of the example functions in the tests started that way, although plenty of real ones do.
 
 **The code is right in all three places.** What was missing is the warning on the day that somebody changes it.
 
@@ -292,7 +295,7 @@ mutmut found a line that could go. I deleted it in a copy, and the tests still p
 
 ### Too small to matter
 
-Three mutants only show when a file has exactly a million characters, or when it is empty or has a single line. I could write those tests. I don't think anybody would thank me.
+Three mutants only show when a file has exactly a million characters, or when it has no code after line 1. I could write those tests. I don't think anybody would thank me.
 
 ### My first list was mostly wrong
 
@@ -340,6 +343,8 @@ rm -rf mutants
 mutmut run $(cat /tmp/missed.txt)
 ```
 
+For the first row of this table, put the three test files back into the setting and run `mutmut run` without the list.
+
 | 603 mutants | Missed before | Missed after |
 |---|---|---|
 | By the three test files | 35 | 25 |
@@ -355,9 +360,9 @@ I ran it three more times by itself, and it survived each time. So some test had
 
 mutmut gives each mutant a time limit. When the time is up, it sends a stop signal to the process with that number. In version 3.10.0 it does so even if that mutant finished long ago, because it never takes the timer back. Normally nobody has that number by then. But these tests start git thousands of times, and my machine has only 32,768 process numbers to give out, so they come round again within minutes. I logged the signals, and there it was: a stop signal for a finished mutant had hit a git command in another mutant's test.
 
-The setting `timeout_constant = 20.0` makes the time limit longer than the whole run, so no old timer can go off. The run after that had no stray signal. The price is that a mutant that really hangs holds things up for five minutes, and here none does.
+The setting `timeout_constant = 20.0` makes the time limit at least five minutes. That is longer than the whole run took here, so no old timer can go off. The run after that had no stray signal. The price is that a mutant that really hangs holds things up for just as long, and here none does.
 
-You may never meet this one. `cat /proc/sys/kernel/pid_max` shows how many numbers your machine has, and on many it's over four million. The lesson is more general, and it's question 5 of the checklist: **a test that fails for an unrelated reason looks exactly like a catch.** So repeat a run before you trust its number, above all if your tests start other programs.
+You may never meet this one. `cat /proc/sys/kernel/pid_max` shows how many numbers your machine has, and on many it's over four million. The lesson is more general: **a test that fails for an unrelated reason looks exactly like a catch.** Question 5 of the checklist finds tests that are unreliable by themselves. It wouldn't have found this, because it only happens while mutmut runs. So repeat the mutmut run as well before you trust its number, above all if your tests start other programs.
 
 ## Dos and don'ts
 
@@ -377,7 +382,7 @@ This section is the short version to take with you.
 
 ❌ **Don't** pick the file with the most decisions just because it has the most.
 
-❌ **Don't** use mutmut on tests that start your code as a separate program. It can't see them.
+❌ **Don't** count on tests that start your code as a separate program. mutmut doesn't record what they reach.
 
 ❌ **Don't** pin the wording of a message to kill a mutant.
 
@@ -402,7 +407,7 @@ This section lists what everything was run with.
 
 ## The pyproject.toml this post was written against
 
-The full file of the script, from [its folder](https://github.com/seanreed1111/seanreed1111.github.io/blob/54a6e745e10d07d31685b95dcc139f8b2b2af770/code/choose-a-repo-for-mutation-testing/pyproject.toml). The exact version of every package it pulls in is in the [`uv.lock`](https://github.com/seanreed1111/seanreed1111.github.io/blob/54a6e745e10d07d31685b95dcc139f8b2b2af770/code/choose-a-repo-for-mutation-testing/uv.lock) beside it. The code reviewer has [its own](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/pyproject.toml).
+The full file of the script, from [its folder](https://github.com/seanreed1111/seanreed1111.github.io/blob/2fcc9438ea660cc3b602b1ca6bda1324e7c633fe/code/choose-a-repo-for-mutation-testing/pyproject.toml). The exact version of every package it pulls in is in the [`uv.lock`](https://github.com/seanreed1111/seanreed1111.github.io/blob/2fcc9438ea660cc3b602b1ca6bda1324e7c633fe/code/choose-a-repo-for-mutation-testing/uv.lock) beside it. The code reviewer has [its own](https://github.com/seanreed1111/agentic-code-review-bot/blob/79c072691a0bd774cbe3a66b449240ca74111f2a/pyproject.toml).
 
 ```toml
 [build-system]
