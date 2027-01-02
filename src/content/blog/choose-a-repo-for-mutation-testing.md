@@ -4,7 +4,7 @@ description: Mutation testing shows what your tests miss, but on the wrong code 
 pubDate: 2027-01-01
 isDateHidden: true
 topic: claude-code-tooling
-tags: [testing, code-quality, tutorial]
+tags: [testing-and-code-quality]
 ---
 
 **In short:** automated tests are supposed to warn a team when something breaks. Mutation testing checks whether they would: a tool makes small mistakes in a program on purpose and reports the ones that no test noticed. This post is about where to use it, and how to read what comes back without fooling yourself.
