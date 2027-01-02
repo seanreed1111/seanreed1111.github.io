@@ -31,6 +31,8 @@ def line(report: FileReport) -> str:
 
 def main() -> None:
     settings = Settings()  # the command line fills it in
+    if missing := [str(project) for project in settings.projects if not project.is_dir()]:
+        raise SystemExit(f"where-to-look: no such folder: {', '.join(missing)}")
     for project in settings.projects:
         print(f"\n{project.resolve().name}\n{HEADER}")
         for report in scan(project)[: settings.top]:

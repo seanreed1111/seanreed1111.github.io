@@ -23,6 +23,10 @@ So the first step is choosing. This folder holds the script I used to narrow 17 
 
 `where-to-look` counts three things in every file: comparisons, every `and` and `or`, and conditions that are neither. It also shows how many of them sit in decorated functions, which mutmut leaves alone, how many test files import the file, and which databases, networks or models it imports.
 
+- **A 0 under "test files" means: open the tests.** A test that loads the file by its path, or starts it as a program, doesn't show. A test file is one in a folder called `test` or `tests`, or one named `test_*.py`.
+- **Only the file's own imports show in brackets.** If it reaches Docker through a helper, you won't see that.
+- **Scan each project by itself** when a repository holds several with the same package names. Otherwise their test files are added up.
+
 It can't tell what a mistake would cost, or how the tests work inside. Those questions are for you, and the post has a checklist for them.
 
 | Path | What it is |

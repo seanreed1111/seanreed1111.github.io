@@ -55,8 +55,10 @@ class FileReport(BaseModel, frozen=True):
     path: Path
     decisions: int  # in functions that mutmut changes
     out_of_reach: int  # in functions with a decorator, which mutmut leaves alone
-    test_files: int  # how many test files import this one
-    talks_to: tuple[str, ...]
+    test_files: (
+        int  # how many test files import this one. A test that loads it by path doesn't show
+    )
+    talks_to: tuple[str, ...]  # only what it imports itself
 
 
 def scan(project: Path) -> list[FileReport]:
@@ -91,12 +93,20 @@ def scan(project: Path) -> list[FileReport]:
 
 def count_decisions(tree: ast.Module) -> tuple[int, int]:
     """Those in functions that mutmut changes, and those in functions that it leaves alone."""
-    reached = skipped = 0
-    for function in _functions(tree.body):
-        if _is_left_alone(function):
-            skipped += _decisions_in(function)
-        else:
-            reached += _decisions_in(function)
+    counts = [_count(function, is_left_alone=False) for function in _functions(tree.body)]
+    return sum(reached for reached, _ in counts), sum(skipped for _, skipped in counts)
+
+
+def _count(node: ast.AST, *, is_left_alone: bool) -> tuple[int, int]:
+    """A function with a decorator is left alone, and so is everything inside it."""
+    if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+        is_left_alone = is_left_alone or _has_a_decorator(node)
+    own = _decisions_at(node)
+    reached, skipped = (0, own) if is_left_alone else (own, 0)
+    for child in ast.iter_child_nodes(node):
+        more_reached, more_skipped = _count(child, is_left_alone=is_left_alone)
+        reached += more_reached
+        skipped += more_skipped
     return reached, skipped
 
 
@@ -116,28 +126,37 @@ def _talks_to(tree: ast.Module) -> tuple[str, ...]:
     return tuple(sorted(packages & OUTSIDE))
 
 
-def _decisions_in(function: Function) -> int:
-    total = 0
-    for node in ast.walk(function):
-        if isinstance(node, ast.Compare):
-            total += len(node.ops)
-        elif isinstance(node, ast.BoolOp):
-            total += len(node.values) - 1
-        elif isinstance(node, ast.If | ast.IfExp | ast.While):
-            total += not isinstance(node.test, ast.Compare | ast.BoolOp)
-    return total
+def _decisions_at(node: ast.AST) -> int:
+    match node:
+        case ast.Compare(ops=ops):
+            return len(ops)
+        case ast.BoolOp(values=values):
+            return len(values) - 1
+        case ast.If() | ast.IfExp() | ast.While() | ast.Assert():
+            conditions = [node.test]
+        case ast.comprehension(ifs=conditions):
+            pass
+        case ast.match_case(guard=ast.expr() as guard):
+            conditions = [guard]
+        case _:
+            return 0
+    # A comparison or an "and" inside the condition is counted when its own turn comes.
+    return sum(not isinstance(condition, ast.Compare | ast.BoolOp) for condition in conditions)
 
 
 def _functions(body: list[ast.stmt]) -> Iterator[Function]:
-    """Functions and methods. One inside another counts as part of the outer one."""
+    """Functions, and the methods of classes. mutmut skips a class inside a class."""
     for node in body:
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             yield node
         elif isinstance(node, ast.ClassDef):
-            yield from _functions(node.body)
+            for each in node.body:
+                if isinstance(each, ast.FunctionDef | ast.AsyncFunctionDef):
+                    yield each
 
 
-def _is_left_alone(function: Function) -> bool:
+def _has_a_decorator(function: Function) -> bool:
+    """A lone @staticmethod or @classmethod doesn't count, because mutmut changes those."""
     match function.decorator_list:
         case []:
             return False

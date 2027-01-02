@@ -16,6 +16,8 @@ from where_to_look.scan import count_decisions, scan
         ("if is_damaged:\n        return 1", 1),
         ("if total > 50:\n        return 1", 1),  # the comparison, not the if as well
         ("return total + 1", 0),
+        ("return [item for item in cart if item.is_new]", 1),
+        ("return lambda total: total > 50", 1),
     ],
 )
 def test_what_counts_as_a_decision(body: str, decisions: int) -> None:
@@ -40,6 +42,19 @@ def test_what_mutmut_leaves_alone_is_counted_apart() -> None:
             return total < 5
     """
     assert count_decisions(ast.parse(dedent(code))) == (1, 2)
+
+
+def test_a_decorated_function_inside_a_plain_one_is_left_alone() -> None:
+    code = """
+    def create_app(is_open):
+        if is_open:
+            pass
+
+        @app.get("/refund")
+        def route(total):
+            return total > 50
+    """
+    assert count_decisions(ast.parse(dedent(code))) == (1, 1)
 
 
 def test_a_project_is_listed_with_its_tests_and_what_it_talks_to(tmp_path: Path) -> None:

@@ -9,7 +9,7 @@ From mutmut 3.10.0 on `policy.py`, `gate.py` and `proof/cited_code.py` of [agent
 | `gate.x__with_real_lines__mutmut_20`, `22`, `23`, `25` | The line of a finding is no longer the cited one nearest to it | The reader: the comment is on the wrong line |
 | `gate.x_check_verification__mutmut_16`, `17` | The two reasons for not counting an answer get mixed up | The reader: the report says that no line was cited when a wrong one was, or the other way round |
 | `proof.cited_code.x__is_header__mutmut_4` | Crashes on most functions without a docstring, such as one that starts with an `if` | The finding loses its proof |
-| `proof.cited_code.x__is_header__mutmut_5` | A first statement that is a call counts as a docstring | Hardly anyone, but the same test covers it |
+| `proof.cited_code.x__is_header__mutmut_5` | Crashes when a function starts with an `if`, and takes a call in first place for a docstring | The finding loses its proof |
 
 ## Only wording: 7
 
@@ -31,4 +31,4 @@ From mutmut 3.10.0 on `policy.py`, `gate.py` and `proof/cited_code.py` of [agent
 | Mutants | When it shows |
 |---|---|
 | `proof.cited_code.x_parse__mutmut_7` | A file of exactly 1,000,000 characters |
-| `proof.cited_code.x_whole_file__mutmut_10`, `x__last_line__mutmut_13` | A file that is empty or has one line |
+| `proof.cited_code.x_whole_file__mutmut_10`, `x__last_line__mutmut_13` | A file without code, or with code on line 1 only |
