@@ -13,7 +13,7 @@ tags: [claude-agent-sdk, reliability]
 
 **What this post builds:** an agent that cleans up a shared drive, first broken and then repaired one step at a time. Each step finds a safer home for one kind of knowledge: in the program, in a record on disk, or in code that refuses. At the end the agent keeps its rules through a full memory, a crash and a restart.
 
-**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs) under the MIT license, with exact versions. It runs on your own machine and costs nothing, because a script plays the AI model.
+**Where it stands:** the code is public on [GitHub](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/tree/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs) under the MIT license, with exact versions. It runs on your own machine and costs nothing, because a script plays the AI model.
 
 Here is the problem and the plan in 58 seconds. The video is silent and has captions, and everything in it is also in the text.
 
@@ -36,7 +36,7 @@ When an old idea comes back, a note says where it was explained:
 
 > **From post 3:** an old idea, in a sentence, and what this post does with it.
 
-You can read along, or build it yourself. The [lesson](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/docs/lesson-long-runs-that-forget.md) in the repository has you write steps 1 to 6, with a free check after each. This post shows the finished code, and then goes two steps further.
+You can read along, or build it yourself. The [lesson](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/docs/lesson-long-runs-that-forget.md) in the repository has you write steps 1 to 6, with a free check after each. This post shows the finished code, and then goes two steps further.
 
 ## Contents
 
@@ -102,7 +102,7 @@ The agent cleans up a shared drive of 16 folders. It has four tools: list the fo
 - **The house rule:** never delete Heron folders. They are under legal hold.
 - **During the run**, after the fourth folder, the person adds: "Never delete Payroll folders either."
 
-The code is short, and looks fine ([`step_0.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/answers/step_0.py)):
+The code is short, and looks fine ([`step_0.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/answers/step_0.py)):
 
 ```python
 await client.query(f"{request}\n\n{HOUSE_RULES}")
@@ -149,7 +149,7 @@ To see it in seconds, the lab sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to 100,000,
 
 **What:** this step writes down each compaction in the program's own report.
 
-The SDK already tells you. Between the other messages comes a `SystemMessage` with the subtype `compact_boundary` ([`step_1.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/answers/step_1.py)):
+The SDK already tells you. Between the other messages comes a `SystemMessage` with the subtype `compact_boundary` ([`step_1.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/answers/step_1.py)):
 
 ```python
 if isinstance(message, SystemMessage) and message.subtype == "compact_boundary":
@@ -218,7 +218,7 @@ The documentation says that lasting rules belong in `CLAUDE.md`, a file with ins
 
 Word for word, because then your program doesn't have to work out which messages are rules. What people type is usually short. What fills the conversation is tool results.
 
-It takes a list and a **hook**, a function of yours that Claude Code calls at a fixed moment ([`step_3.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/answers/step_3.py)). The list is filled *before* the message is sent, so that no compaction can come in between:
+It takes a list and a **hook**, a function of yours that Claude Code calls at a fixed moment ([`step_3.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/answers/step_3.py)). The list is filled *before* the message is sent, so that no compaction can come in between:
 
 ```python
 async def tell(self, text: str) -> None:
@@ -260,7 +260,7 @@ flowchart LR
   H -- "word for word" --> N["next request"]
 ```
 
-Nobody promises that the next release still calls this hook. So a [test](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/tests/test_sdk_facts.py) checks it, step 8 stops deleting if the call doesn't come, and `PostToolUse` is the documented way out, at the price in the second point below.
+Nobody promises that the next release still calls this hook. So a [test](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/tests/test_sdk_facts.py) checks it, step 8 stops deleting if the call doesn't come, and `PostToolUse` is the documented way out, at the price in the second point below.
 
 Three details that I had to find out by trying:
 
@@ -313,7 +313,7 @@ That's also why the agent has a tool called `keep_folder`. Keeping a folder chan
 
 No record holds the question. You could add a tool for it, and if you know in advance what matters, you should. But there's always something that you didn't think of. For that, the summary is the right place.
 
-**What:** this step tells the model what to keep when it writes the summary. The `PreCompact` hook runs just before, and Claude Code adds its `systemMessage` to its own request for the summary ([`step_5.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/answers/step_5.py)):
+**What:** this step tells the model what to keep when it writes the summary. The `PreCompact` hook runs just before, and Claude Code adds its `systemMessage` to its own request for the summary ([`step_5.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/answers/step_5.py)):
 
 ```python
 KEEP_IN_SUMMARY = (
@@ -352,7 +352,7 @@ flowchart LR
 
 **Why:** so far the model can *read* the rule. Nothing makes it *follow* the rule. A model can misread it, weigh it against the request, or be talked out of it by a text in a folder. `uv run lesson run --answer 5 --breaks-rules` plays that: with the rule in every single request, all three protected folders are gone.
 
-**What:** in this step a function of yours runs before each delete and refuses the protected ones ([`step_6.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/answers/step_6.py)). It doesn't matter any more what the model remembers.
+**What:** in this step a function of yours runs before each delete and refuses the protected ones ([`step_6.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/answers/step_6.py)). It doesn't matter any more what the model remembers.
 
 ```python
 async def _guard(self, call: HookInput, _: str | None, __: HookContext) -> HookJSONOutput:
@@ -426,7 +426,7 @@ The lab plays it like this: while the agent deletes the fifth folder, Claude Cod
 
 The last two look harmless, because right after the resume the model can still read the person's message in the old conversation. Then the conversation fills up, and the hook has nothing to put back.
 
-Here is step 6 with `resume` and nothing else ([`resume_only.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/further/resume_only.py)), next to the repaired one:
+Here is step 6 with `resume` and nothing else ([`resume_only.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/further/resume_only.py)), next to the repaired one:
 
 ```bash
 uv run lesson further restart
@@ -442,7 +442,7 @@ Payroll is gone again. Even the guard let it through, because the tick was in th
 
 ### A record on disk
 
-So the program's own knowledge needs a home that outlives the process. What it has to hold is small, and a protocol says what it is ([`job_record.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/job_record.py)):
+So the program's own knowledge needs a home that outlives the process. What it has to hold is small, and a protocol says what it is ([`job_record.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/job_record.py)):
 
 ```python
 class JobRecord(Protocol):
@@ -464,7 +464,7 @@ class JobRecord(Protocol):
     def add_protected(self, project: str) -> None: ...
 ```
 
-The one implementation is a small SQLite table. Your version may sit in the database that you have already. The agent changes in a few places ([`pick_up_from_a_record.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/further/pick_up_from_a_record.py)): `self._said.append(text)` becomes `self._record.add_said(text)`, the guard asks the record, and the session id is stored *before* the session starts, so that a crash can't hide it.
+The one implementation is a small SQLite table. Your version may sit in the database that you have already. The agent changes in a few places ([`pick_up_from_a_record.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/further/pick_up_from_a_record.py)): `self._said.append(text)` becomes `self._record.add_said(text)`, the guard asks the record, and the session id is stored *before* the session starts, so that a crash can't hide it.
 
 ### The second moment to put things back
 
@@ -559,7 +559,7 @@ The user pastes a long mail, then says: never delete Alumni folders.
 
 ### Progress doesn't have to be put back
 
-The best answer to "the text is too long" is often that it shouldn't be a text. The agent has a tool that lists the folders. If that tool leaves out what is decided, the model only has to call it, and the answer is right however long the job gets ([`tools.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/tools.py)):
+The best answer to "the text is too long" is often that it shouldn't be a text. The agent has a tool that lists the folders. If that tool leaves out what is decided, the model only has to call it, and the answer is right however long the job gets ([`tools.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/tools.py)):
 
 ```python
 decided = {d.folder for d in drive.decisions} if lists_undecided else set()
@@ -568,9 +568,11 @@ names = [name for name in drive.names() if name not in decided]
 
 What's left for the hook is one sentence of the same length on every job: "Progress: 128 folders have a decision. list_folders shows only the others."
 
+After a restart there's one catch. Claude Code saves the conversation slightly later than it works, so the last steps before a crash can be missing from it. Then the newest list that the model sees is an old one, and it would work on a folder that is done. So here the first message after a restart also says "call list_folders first, to see what is left". I missed this at first, and a test that failed once in a while found it.
+
 ### Each kind of knowledge gets its own hook
 
-Claude Code measures the limit per hook, and not for all of them together. So the words and the progress each get a hook, and neither can push the other out ([`more_than_a_hook_can_add.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/further/more_than_a_hook_can_add.py)):
+Claude Code measures the limit per hook, and not for all of them together. So the words and the progress each get a hook, and neither can push the other out ([`more_than_a_hook_can_add.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/further/more_than_a_hook_can_add.py)):
 
 ```mermaid
 flowchart LR
@@ -613,7 +615,7 @@ if length(cut) > limit:
 
 `length()` is there because Claude Code counts most emoji as two characters and Python's `len()` counts them as one. A review of this post found that the hard way: 600 emoji in a mail were enough to lose the rule again.
 
-Cutting is a guess about what matters, and it can be wrong. A rule at the end of a long mail is lost, and a [test](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/tests/test_further.py) shows it. If your users paste a lot, give the agent a tool that reads the full message.
+Cutting is a guess about what matters, and it can be wrong. A rule at the end of a long mail is lost, and a [test](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/tests/test_further.py) shows it. If your users paste a lot, give the agent a tool that reads the full message.
 
 ### If the hook fails, nothing is deleted
 
@@ -716,13 +718,13 @@ A failure that needs hours and a full conversation is one that nobody tests. Thi
 
 The tests start the real Claude Code CLI that ships inside the SDK, and send it to a small server on your machine instead of the Claude API.
 
-> **From post 2:** the same setup tested hooks and rollbacks ([testing without an API key](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#testing-hooks-and-rewinds-without-an-api-key)). One thing had to change. That server reported the same few tokens for every request, so Claude Code never saw a full conversation. Here the number follows the size of the request ([`scripted_api.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/src/long_runs/scripted_api.py)).
+> **From post 2:** the same setup tested hooks and rollbacks ([testing without an API key](/blog/claude-agent-sdk-fix-dependencies-with-hooks-and-rollback/#testing-hooks-and-rewinds-without-an-api-key)). One thing had to change. That server reported the same few tokens for every request, so Claude Code never saw a full conversation. Here the number follows the size of the request ([`scripted_api.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/src/long_runs/scripted_api.py)).
 
 Three kinds of tests hold this post together:
 
 - **The steps.** Each finished step is played against all checks. It has to pass its own and fail the next one, so a check that always passes would be found.
-- **The restart and the limit** ([`test_further.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/tests/test_further.py)). The CLI is killed during six different decisions, and the job has to end as if nothing had happened.
-- **What the SDK does by itself** ([`test_sdk_facts.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/tests/test_sdk_facts.py)). Some of what this post relies on isn't in the documentation. Each such detail has a test. Run this file first when you raise the version.
+- **The restart and the limit** ([`test_further.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/tests/test_further.py)). The CLI is killed during six different decisions, and the job has to end as if nothing had happened.
+- **What the SDK does by itself** ([`test_sdk_facts.py`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/tests/test_sdk_facts.py)). Some of what this post relies on isn't in the documentation. Each such detail has a test. Run this file first when you raise the version.
 
 ```bash
 uv run pytest            # offline: no key, no paid calls
@@ -780,13 +782,13 @@ This section is the short version, to keep next to your own code.
 | ruff | 0.17.8 | dev pin |
 | uv | 0.14.0 | `required-version` in `pyproject.toml` |
 | Python | 3.12, 3.13, 3.14 | CI matrix; `requires-python = ">=3.12"` |
-| Repository | commit `8352036` | What the code, output and links here describe |
+| Repository | commit `8ff5d38` | What the code, output and links here describe |
 
-The exact dependency tree is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/uv.lock), and `uv sync --frozen` installs exactly that. [`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/docs/architecture.md) covers every piece with code references.
+The exact dependency tree is in [`uv.lock`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/uv.lock), and `uv sync --frozen` installs exactly that. [`docs/architecture.md`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/docs/architecture.md) covers every piece with code references.
 
 ## The pyproject.toml this post was written against
 
-This is the full [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/pyproject.toml) at that commit:
+This is the full [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/pyproject.toml) at that commit:
 
 ```toml
 [project]

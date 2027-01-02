@@ -184,7 +184,7 @@ One example runs through the first seven posts, because a new idea is easier to 
 
 **Why:** in a long job, the conversation is replaced by a summary of itself. If the summary leaves out your most important rule, the agent breaks it and reports success. A short demo never shows this.
 
-**What:** [Long runs that forget: keep a Claude agent's rules where no summary can lose them](/blog/claude-agent-sdk-long-runs-that-forget/) lets an agent delete folders under legal hold, and then finds a safe place for each thing that it has to know: the rules, what the person said, and what is done. It also survives a restart, and more notes than a hook can put back. It opens with a short video, and steps 1 to 6 are a [lesson that you can work through](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/docs/lesson-long-runs-that-forget.md), with a free check after each step.
+**What:** [Long runs that forget: keep a Claude agent's rules where no summary can lose them](/blog/claude-agent-sdk-long-runs-that-forget/) lets an agent delete folders under legal hold, and then finds a safe place for each thing that it has to know: the rules, what the person said, and what is done. It also survives a restart, and more notes than a hook can put back. It opens with a short video, and steps 1 to 6 are a [lesson that you can work through](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/docs/lesson-long-runs-that-forget.md), with a free check after each step.
 
 ## The projects
 
@@ -371,7 +371,7 @@ A row describes the SDK version of what it links to. For posts 1 to 7 that's 0.2
 
 **Why:** a model can only take in so much text. When a conversation gets too long, Claude Code replaces the older part with a summary that the model writes. What a person decided an hour ago can get lost there, or come out wrong.
 
-Two details go beyond what the SDK documents: that a message from `PreCompact` steers the summary, and `SessionStart` itself, which isn't on the Python SDK's list of hook events. Tests in [post 8](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/tests/test_sdk_facts.py) and the [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/tests/integration/test_sdk_facts.py) (both 0.2.205) check that they work in the pinned version.
+Two details go beyond what the SDK documents: that a message from `PreCompact` steers the summary, and `SessionStart` itself, which isn't on the Python SDK's list of hook events. Tests in [post 8](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/tests/test_sdk_facts.py) and the [loan agent](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/tests/integration/test_sdk_facts.py) (both 0.2.205) check that they work in the pinned version.
 
 | Piece | What it's for | Where |
 |---|---|---|
@@ -466,7 +466,7 @@ These come back in nearly every entry. Each links to the place where you can see
 | Post 5 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/609099b24c09d6aa9f0d415e1a22d4f5c8155af9/posts/05-serve-many-users/pyproject.toml) |
 | Post 6 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/6fe350ade98847be97e271166896e2b894c143a2/posts/06-failure-modes/pyproject.toml) |
 | Post 7 | 0.2.200 | 2.1.353 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/7e410ca8dc85f888b5c327fc40e6ab4afd6afa69/posts/07-record-and-replay/pyproject.toml) |
-| Post 8 | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/83520363c6ac23ca70da9b7f270f6280f19ccd13/posts/08-long-runs/pyproject.toml) |
+| Post 8 | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/claude-agent-sdk-walkthrough/blob/8ff5d38935a80f83896e64693d1eecaa43fb9df2/posts/08-long-runs/pyproject.toml) |
 | Credit agreement agent, in progress | 0.2.204 | 2.1.357 | [`pyproject.toml`](https://github.com/seanreed1111/agentic-credit-rag/blob/a4a55cdfd37f6e7936367f56fcdc15c5db39122d/pyproject.toml) |
 | Loan amendment agent, in progress | 0.2.205 | 2.1.358 | [`pyproject.toml`](https://github.com/seanreed1111/durable-loan-agent-mcp-hitl/blob/39041df719ade115cbf62c5a9028e5c9c85485b9/pyproject.toml) |
 | Related: agentic RAG by hand | none, `anthropic` 2.25.0 | none | [`pyproject.toml`](https://github.com/seanreed1111/agentic-rag-step-by-step/blob/61e3a10157b0217940c31f264bf80feb397e879f/pyproject.toml) |
